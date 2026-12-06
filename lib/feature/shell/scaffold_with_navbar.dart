@@ -29,7 +29,7 @@ class ScaffoldWithNavBar extends StatelessWidget {
         
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.production_quantity_limits), label: 'Product'),
+          BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Setting'),
         ],
       ),
     

@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:myfirstapp/app/router/animated_branch_container.dart';
+import 'package:myfirstapp/app/router/listening_route.dart';
 import 'package:myfirstapp/app/router/shadowing_route.dart';
 import 'package:myfirstapp/app/router/transitions.dart';
-import 'package:myfirstapp/feature/home_screen/home.dart';
+import 'package:myfirstapp/feature/home/home.dart';
+import 'package:myfirstapp/feature/listening/listening_screen.dart';
 import 'package:myfirstapp/feature/shadowing/showdowing_screen.dart';
-import 'package:myfirstapp/feature/shadowing/widget/domain_shadowing_screen.dart';
 import 'package:myfirstapp/feature/shell/scaffold_with_navbar.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -83,6 +84,24 @@ final GoRouter router = GoRouter(
       name: 'presentation',
       defaultDomain: 'project presentation',
     ),
+
+    GoRoute(
+      path: '/listening',
+      name: 'listening',
+      pageBuilder: (context, state) => slidePage(
+        state: state,
+        from: SlideFrom.bottom,
+        child: const ListeningScreen(),
+        curve: Curves.linearToEaseOut,
+        duration: const Duration(milliseconds: 300),
+      ),
+    ),
+    listeningSessionRoute(),
+
+    
+
   ],
+
+  
 
 );

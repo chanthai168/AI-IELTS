@@ -27,7 +27,7 @@ GoRoute shadowingRoute({
         state: state,
         from: SlideFrom.bottom,
         curve: Curves.linearToEaseOut,
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 500),
         
         child: ChangeNotifierProvider<VoiceViewModel>(
           create: (_) => VoiceViewModel(

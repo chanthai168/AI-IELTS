@@ -32,8 +32,6 @@ class GeminiSpeakerService {
   - Progression: Each time the user asks for the next line, move naturally forward through a realistic scenario or conversation within "$domain".
   ''';
 
- 
-
 
   /// Fetches the next 1–2 spoken sentences for the user to repeat.
   /// Optionally pass a [stageHint] like "opening", "explaining a delay", or "Q&A transition".
