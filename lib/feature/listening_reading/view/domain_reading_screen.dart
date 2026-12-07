@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:myfirstapp/feature/listening/viewmodel/listening_view_model.dart';
+import 'package:myfirstapp/feature/listening_reading/viewmodel/listening_view_model.dart';
 import 'package:provider/provider.dart';
 
 class DomainListeningScreen extends StatelessWidget {

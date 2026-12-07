@@ -1,34 +1,49 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:myfirstapp/feature/onboarding/onboarding_screen.dart';
+import 'package:myfirstapp/feature/setting/view/onboarding_screen.dart';
+import 'package:provider/provider.dart';
 import 'package:myfirstapp/app/router/animated_branch_container.dart';
 import 'package:myfirstapp/app/router/listening_route.dart';
 import 'package:myfirstapp/app/router/shadowing_route.dart';
 import 'package:myfirstapp/app/router/transitions.dart';
 import 'package:myfirstapp/feature/home/home.dart';
-import 'package:myfirstapp/feature/listening/listening_screen.dart';
+import 'package:myfirstapp/feature/listening_reading/listening_reading_screen.dart';
+import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:myfirstapp/feature/shadowing/showdowing_screen.dart';
 import 'package:myfirstapp/feature/shell/scaffold_with_navbar.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-final GoRouter router = GoRouter(
+GoRouter createRouter(AppSettings settings) => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/',
+  refreshListenable: settings, // ← THE FIX
+  redirect: (context, state) {
+    final isOnboarding = state.matchedLocation == '/onboarding';
+    if (!settings.onboarded && !isOnboarding) return '/onboarding';
+    if (settings.onboarded && isOnboarding) return '/';
+    return null;
+  },
   routes: [
+    // 1. Onboarding (full screen, outside the shell)
+    GoRoute(
+      path: '/onboarding',
+      name: 'onboarding',
+      builder: (context, state) => const OnboardingScreen(),
+    ),
 
-    // Navigation bar logic
+    // 2. Main app with bottom navigation
     StatefulShellRoute(
       builder: (context, state, navigationShell) {
         return ScaffoldWithNavBar(navigationShell: navigationShell);
       },
-
       navigatorContainerBuilder: (context, navigationShell, children) {
         return AnimatedBranchContainer(
           currentIndex: navigationShell.currentIndex,
           children: children,
         );
       },
-      
       branches: [
         // Tab 0: Home
         StatefulShellBranch(
@@ -36,27 +51,25 @@ final GoRouter router = GoRouter(
             GoRoute(
               path: '/',
               name: 'home',
-              builder: (context, state) => const HomeScreen(),
+              builder: (context, state) => const HomeScreen(), // ← clean now
             ),
           ],
         ),
-        
+
         // Tab 1: Setting
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: '/setting',
               name: 'setting',
-              builder:(context, state) => const HomeScreen(),
+              builder: (context, state) => const SettingsScreen(), // temporary
             ),
           ],
         ),
-        
-       
       ],
     ),
 
-    // Modal popup
+    // ===== Keep all your other routes (shadowing, listening...) =====
     GoRoute(
       path: '/shadowing',
       name: 'shadowing',
@@ -97,11 +110,6 @@ final GoRouter router = GoRouter(
       ),
     ),
     listeningSessionRoute(),
-
-    
-
+    readingSessionRoute(),
   ],
-
-  
-
 );

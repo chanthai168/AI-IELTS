@@ -20,6 +20,13 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     'Everyday English': '/everyday-english',
   };
 
+  static const Map<String, String> _lessonDomains = {
+    'Presentation': 'project presentation',
+    'Software Engineering Interview':
+        'software engineering technical and behavioral interview',
+    'Everyday English': 'everyday casual and social English conversation',
+  };
+
   static const Map<String, IconData> _lessonIcons = {
     'Technology': Icons.memory_outlined,
     'Casual Chat': Icons.chat_bubble_outline,
@@ -129,14 +136,22 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
   void _openLesson(BuildContext context, Lesson lesson, int turn) {
     final route = _lessonRoutes[lesson.title];
-    if (route == null) {
+    final domain = _lessonDomains[lesson.title];
+    if (route == null || domain == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No screen wired for "${lesson.title}" yet')),
+        SnackBar(content: Text('No shadowing setup for "${lesson.title}" yet')),
       );
       return;
     }
-    final String r = '$route?domain=${lesson.title}&level=${lesson.level}&turn=$turn';
-    context.push(r);
+    final uri = Uri(
+      path: route,
+      queryParameters: {
+        'domain': domain,
+        'level': lesson.level,
+        'turn': turn.toString(),
+      },
+    );
+    context.push(uri.toString());
   }
 }
 

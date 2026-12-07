@@ -10,7 +10,7 @@ class GeminiJsonClient {
     this.model = 'gemini-3.1-flash-lite',
   });
 
-  Future generateJson({
+  Future<Map<String, dynamic>> generateJson({
     required String systemInstruction,
     required String userPrompt,
     double temperature = 0.7,

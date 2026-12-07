@@ -1,8 +1,14 @@
+/// Which practice flow the user picked on the lesson screen.
+enum PracticeMode { listening, reading }
+
 class ListeningContent {
   final String title;
   final String domain;
   final String level;
-  final List<String> lines; // ~10 lines of content
+
+  /// Reading mode: ~10 lines. Listening mode: a single 25-40 word passage
+  /// stored as one entry.
+  final List<String> lines;
 
   const ListeningContent({
     required this.title,
@@ -13,19 +19,27 @@ class ListeningContent {
 
   String get fullText => lines.join('\n');
 
+  int get wordCount => RegExp(r'\S+').allMatches(fullText).length;
+
   factory ListeningContent.fromJson(
     Map<String, dynamic> json, {
     required String domain,
     required String level,
   }) {
+    // Listening mode returns {"title", "text"}; reading mode returns
+    // {"title", "lines": [...]}.
+    final text = (json['text'] as String?)?.trim() ?? '';
+
     return ListeningContent(
       title: (json['title'] as String?) ?? '$domain Listening',
       domain: domain,
       level: level,
-      lines: (json['lines'] as List<dynamic>? ?? [])
-          .map((e) => e.toString().trim())
-          .where((e) => e.isNotEmpty)
-          .toList(),
+      lines: text.isNotEmpty
+          ? [text]
+          : (json['lines'] as List<dynamic>? ?? [])
+              .map((e) => e.toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList(),
     );
   }
 }
@@ -127,5 +141,33 @@ class QuizEvaluation {
           .map((e) => QuestionFeedback.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
+  }
+}
+
+/// One finished listening task: the hidden passage, its questions and what
+/// the user picked. A list of these is what gets sent to the evaluator.
+class ListeningTaskResult {
+  final ListeningContent content;
+  final List<QuizQuestion> questions;
+
+  /// selectedIndices[i] = option index the user picked for questions[i].
+  final List<int> selectedIndices;
+
+  const ListeningTaskResult({
+    required this.content,
+    required this.questions,
+    required this.selectedIndices,
+  });
+
+  String userAnswerAt(int i) => questions[i].options[selectedIndices[i]];
+
+  bool isCorrectAt(int i) => selectedIndices[i] == questions[i].correctIndex;
+
+  int get correctCount {
+    var n = 0;
+    for (var i = 0; i < questions.length; i++) {
+      if (isCorrectAt(i)) n++;
+    }
+    return n;
   }
 }

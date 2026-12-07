@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../../feature/shadowing/service/shadowing_session_service.dart';
+import 'shadowing_session_service.dart';
 
 class TurnEvaluation {
   final int turn;

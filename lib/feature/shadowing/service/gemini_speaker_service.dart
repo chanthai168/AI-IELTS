@@ -8,8 +8,7 @@ class GeminiSpeakerService {
   final String domain;
   final String proficiencyLevel;
 
-  /// Maintains conversation history so the presentation flows logically
-  /// from opening -> agenda -> progress -> challenges -> conclusion.
+  /// Keeps prior lines available so the model can avoid repeating them.
   final List _conversationHistory = [];
 
   GeminiSpeakerService({
@@ -19,17 +18,15 @@ class GeminiSpeakerService {
     this.proficiencyLevel = 'upper-intermediate (B2)',
   });
 
-  /// Builds the system instruction that forces the model to act strictly
-  /// as a natural speaker delivering 1-2 repeatable sentences.
+  /// Builds the system instruction for natural, varied shadowing lines.
   String get _systemPrompt => '''
   You are a fluent, natural English speaker modeling realistic spoken lines for a learner to repeat aloud.
 
   Context & Constraints:
-  - Domain: $domain. Stay strictly inside realistic situations, topics, and vocabulary for this exact domain.
+  - Domain: $domain. Stay inside realistic situations, topics, and vocabulary for this domain.
   - Target Level: $proficiencyLevel. Match the vocabulary, sentence structure, and natural idioms to this proficiency level—authentic and conversational, never stiff or overly academic.
   - Length: Output ONLY 1 to 2 natural, spoken sentences per turn. Keep total length comfortable to repeat aloud in one or two breaths (roughly 12–28 words total).
   - Formatting: Plain spoken text ONLY. Do NOT include quotation marks, bullet points, translations, phonetic guides, or introductory remarks.
-  - Progression: Each time the user asks for the next line, move naturally forward through a realistic scenario or conversation within "$domain".
   ''';
 
 
@@ -37,8 +34,8 @@ class GeminiSpeakerService {
   /// Optionally pass a [stageHint] like "opening", "explaining a delay", or "Q&A transition".
   Future<String> getNextSentence({String? stageHint}) async {
   final userPrompt = stageHint != null && stageHint.trim().isNotEmpty
-      ? 'Give me the next 1 to 2 spoken sentences for "$domain", focusing on: $stageHint.'
-      : 'Give me the next 1 to 2 natural spoken sentences in the "$domain" domain for me to repeat.';
+      ? 'Give me 1 to 2 spoken sentences for "$domain", focusing on: $stageHint. Make this a fresh practice item.'
+      : 'Give me 1 to 2 natural spoken sentences in the "$domain" domain as a fresh practice item.';
 
     _conversationHistory.add({
       'role': 'user',

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:myfirstapp/feature/listening/model/listening_models.dart';
-import 'package:myfirstapp/feature/listening/service/listening_content_service.dart';
-import 'package:myfirstapp/feature/listening/service/listening_evaluation_service.dart';
-import 'package:myfirstapp/feature/listening/service/listening_quiz_service.dart';
+import 'package:myfirstapp/feature/listening_reading/model/reading_models.dart';
+import 'package:myfirstapp/feature/listening_reading/service/content_service.dart';
+import 'package:myfirstapp/feature/listening_reading/service/listening_evaluation_service.dart';
+import 'package:myfirstapp/feature/listening_reading/service/listening_quiz_service.dart';
 
 enum ListeningStage {
   loadingContent,

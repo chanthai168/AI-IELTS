@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:myfirstapp/data/model/lesson.dart';
+import 'package:myfirstapp/feature/listening_reading/model/reading_models.dart';
 
 class ListeningScreen extends StatefulWidget {
   const ListeningScreen({super.key});
@@ -10,8 +11,13 @@ class ListeningScreen extends StatefulWidget {
 }
 
 class _ListeningScreenState extends State<ListeningScreen> {
+  /// How many listen -> quiz tasks to finish before the final AI evaluation.
+  static const List<int> _taskOptions = [1, 5, 10];
 
-static const Map<String, IconData> _lessonIcons = {
+  PracticeMode _mode = PracticeMode.listening;
+  int _taskCount = 5;
+
+  static const Map<String, IconData> _lessonIcons = {
     'Technology': Icons.memory_outlined,
     'Business': Icons.business_center_outlined,
     'Everyday English': Icons.chat_bubble_outline,
@@ -55,6 +61,34 @@ static const Map<String, IconData> _lessonIcons = {
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<PracticeMode>(
+                  segments: const [
+                    ButtonSegment(
+                      value: PracticeMode.listening,
+                      icon: Icon(Icons.headphones_outlined),
+                      label: Text('Listening'),
+                    ),
+                    ButtonSegment(
+                      value: PracticeMode.reading,
+                      icon: Icon(Icons.menu_book_outlined),
+                      label: Text('Reading'),
+                    ),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (s) => setState(() => _mode = s.first),
+                ),
+              ),
+            ),
+            if (_mode == PracticeMode.listening)
+              _TaskCountPicker(
+                options: _taskOptions,
+                value: _taskCount,
+                onChanged: (v) => setState(() => _taskCount = v),
+              ),
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -77,14 +111,78 @@ static const Map<String, IconData> _lessonIcons = {
   }
 
   void _openLesson(BuildContext context, Lesson lesson) {
-    final uri = Uri(
-      path: '/listening/session',
-      queryParameters: {
-        'domain': lesson.title,
-        'level': lesson.level,
-      },
-    );
+    final uri = switch (_mode) {
+      // Reading: exactly the route/flow you had before.
+      PracticeMode.reading => Uri(
+          path: '/listening/session',
+          queryParameters: {
+            'domain': lesson.title,
+            'level': lesson.level,
+          },
+        ),
+      // Listening: new audio-only flow with the chosen number of tasks.
+      PracticeMode.listening => Uri(
+          path: '/listening/practice',
+          queryParameters: {
+            'domain': lesson.title,
+            'level': lesson.level,
+            'tasks': '$_taskCount',
+          },
+        ),
+    };
     context.push(uri.toString());
+  }
+}
+
+/// "How many tasks before the final evaluation?" selector.
+class _TaskCountPicker extends StatelessWidget {
+  const _TaskCountPicker({
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<int> options;
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Tasks before final evaluation',
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final n in options)
+                ChoiceChip(
+                  label: Text('$n tasks'),
+                  selected: n == value,
+                  onSelected: (_) => onChanged(n),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Each task is a short audio clip (hidden text) with a few questions.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

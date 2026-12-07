@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
-import 'package:myfirstapp/common/audio/tts_audio_player_service.dart';
-import 'package:myfirstapp/common/audio/tts_service.dart';
-import 'package:myfirstapp/common/text_model/batch_accuracy_service.dart';
-import 'package:myfirstapp/common/text_model/gemini_speaker_service.dart';
-import 'package:myfirstapp/common/audio/recording_service.dart';
+import 'package:myfirstapp/feature/shadowing/service/tts_audio_player_service.dart';
+import 'package:myfirstapp/feature/shadowing/service/batch_accuracy_service.dart';
+import 'package:myfirstapp/feature/shadowing/service/gemini_speaker_service.dart';
+import 'package:myfirstapp/feature/shadowing/service/recording_service.dart';
 import 'package:myfirstapp/feature/shadowing/service/shadowing_session_service.dart';
-import 'package:myfirstapp/common/audio/transcription_service.dart';
+import 'package:myfirstapp/feature/shadowing/service/transcription_service.dart';
+import 'package:myfirstapp/feature/shadowing/service/tts_service.dart';
 
 enum VoiceStatus {
   idle,
@@ -34,7 +34,7 @@ class VoiceViewModel extends ChangeNotifier {
   final TranscriptionService _transcriber;
 
   VoiceStatus _status = VoiceStatus.idle;
-  String _message = 'Tap "Next Line" to get a presentation sentence.';
+  String _message = 'Tap "Next Line" to get a practice sentence.';
   String? _currentTargetSentence;
   String? _lastTranscript;
   BatchEvaluationResult? _latestEvaluation;
@@ -76,7 +76,7 @@ class VoiceViewModel extends ChangeNotifier {
     if (!canFetchPrompt) return;
 
     _errorMessage = null;
-    _set(VoiceStatus.loadingPrompt, 'Preparing next presentation line...');
+    _set(VoiceStatus.loadingPrompt, 'Preparing the next practice line...');
 
     try {
       final sentence = await _speakerService.getNextSentence(
@@ -266,7 +266,7 @@ class VoiceViewModel extends ChangeNotifier {
     _lastTranscript = null;
     _latestEvaluation = null;
     _errorMessage = null;
-    _set(VoiceStatus.idle, 'Session reset. Tap "Next Line" to begin.');
+    _set(VoiceStatus.idle, 'Session reset. Tap "Next Line" to practice again.');
   }
 
   void _set(VoiceStatus status, String message) {

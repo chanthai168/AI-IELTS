@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:myfirstapp/common/text_model/batch_accuracy_service.dart';
+import 'package:myfirstapp/feature/shadowing/service/batch_accuracy_service.dart';
 import 'package:myfirstapp/feature/shadowing/service/shadowing_session_service.dart';
 import 'package:myfirstapp/feature/shadowing/viewmodel/voice_view_model.dart';
 
@@ -72,6 +72,7 @@ class DomainShadowingScreen extends StatelessWidget {
 
                     // 2. Teleprompter Speaker Card
                     _TeleprompterCard(
+                      domain: domain,
                       sentence: vm.currentTargetSentence,
                       turnIndex: vm.storedTurnCount + 1,
                       canFetch: vm.canFetchPrompt,
@@ -228,8 +229,10 @@ class _TurnStepperHeader extends StatelessWidget {
 }
 
 /// Main prompt card styled like a speaker teleprompter with stage quick-picks.
-class _TeleprompterCard extends StatelessWidget {
+
+class _TeleprompterCard extends StatefulWidget {
   const _TeleprompterCard({
+    required this.domain,
     required this.sentence,
     required this.turnIndex,
     required this.canFetch,
@@ -237,125 +240,203 @@ class _TeleprompterCard extends StatelessWidget {
     required this.onStageSelected,
   });
 
+  final String domain;
   final String? sentence;
   final int turnIndex;
   final bool canFetch;
   final VoidCallback onNext;
   final void Function(String stageHint) onStageSelected;
 
-  static const _stages = <(String label, String hint)>[
+  @override
+  State<_TeleprompterCard> createState() => _TeleprompterCardState();
+}
+
+
+class _TeleprompterCardState extends State<_TeleprompterCard> {
+  bool _revealed = false;
+
+  // Reset the "hidden" state whenever a brand-new line arrives.
+  @override
+  void didUpdateWidget(covariant _TeleprompterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.sentence != widget.sentence) {
+      _revealed = false;
+    }
+  }
+
+  static const _presentationStages = <(String label, String hint)>[
     ('Opening', 'opening hook and agenda'),
     ('Progress', 'project milestones and metrics'),
     ('Blocker', 'explaining a delay diplomatically'),
     ('Q&A', 'wrapping up and inviting questions'),
   ];
 
+  static const _everydayStages = <(String label, String hint)>[
+    ('Small talk', 'a friendly greeting and casual follow-up question'),
+    ('Making plans', 'suggesting an activity and agreeing on a time'),
+    ('Errands', 'asking for help while shopping or getting around town'),
+    ('Opinions', 'sharing a preference and asking what the other person thinks'),
+  ];
+
+  List<(String label, String hint)> get _stages =>
+      widget.domain.toLowerCase().contains('everyday')
+          ? _everydayStages
+          : _presentationStages;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final hasSentence = sentence != null && sentence!.isNotEmpty;
+      final theme = Theme.of(context);
+      final colors = theme.colorScheme;
+      final hasSentence = widget.sentence != null && widget.sentence!.isNotEmpty;
+      final isEverydayEnglish =
+          widget.domain.toLowerCase().contains('everyday');
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.primaryContainer.withValues(alpha: 0.55),
-            colors.surfaceContainerLowest,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colors.primary.withValues(alpha: 0.25),
-          width: 1.2,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.record_voice_over_rounded,
-                        size: 14, color: colors.primary),
-                    const SizedBox(width: 6),
-                    Text(
-                      hasSentence ? 'LINE #$turnIndex' : 'READY TO START',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: colors.primary,
-                        letterSpacing: 0.7,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              FilledButton.icon(
-                onPressed: canFetch ? onNext : null,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                ),
-                icon: const Icon(Icons.auto_awesome_rounded, size: 16),
-                label: Text(hasSentence ? 'Next Line' : 'Start Pitch'),
-              ),
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              colors.primaryContainer.withValues(alpha: 0.55),
+              colors.surfaceContainerLowest,
             ],
           ),
-          const SizedBox(height: 18),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child: SelectableText(
-              hasSentence
-                  ? '“$sentence”'
-                  : 'Tap "Start Pitch" or choose a presentation stage below to generate 1–2 sentences to repeat aloud.',
-              key: ValueKey(sentence ?? 'empty'),
-              style: hasSentence
-                  ? theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      height: 1.38,
-                      color: colors.onSurface,
-                    )
-                  : theme.textTheme.bodyLarge?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.45,
-                    ),
-            ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: colors.primary.withValues(alpha: 0.25),
+            width: 1.2,
           ),
-          const SizedBox(height: 18),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _stages.map((stage) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ActionChip(
-                    avatar: const Icon(Icons.bolt_rounded, size: 15),
-                    label: Text(stage.$1),
-                    visualDensity: VisualDensity.compact,
-                    onPressed:
-                        canFetch ? () => onStageSelected(stage.$2) : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(99),
                   ),
-                );
-              }).toList(),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.record_voice_over_rounded,
+                          size: 14, color: colors.primary),
+                      const SizedBox(width: 6),
+                      Text(
+                        hasSentence ? 'LINE #$widget.turnIndex' : 'READY TO START',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: colors.primary,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                FilledButton.icon(
+                  onPressed: widget.canFetch ? widget.onNext : null,
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  ),
+                  icon: const Icon(Icons.auto_awesome_rounded, size: 16),
+                  label: Text(
+                    hasSentence
+                        ? 'Next Line'
+                        : isEverydayEnglish
+                            ? 'Start Practice'
+                            : 'Start Pitch',
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
-    );
+            const SizedBox(height: 18),
+
+            GestureDetector(
+              onTap: hasSentence ? () => setState(() => _revealed = !_revealed) : null,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: !hasSentence
+                    // 1) no sentence yet → existing empty-state hint (unchanged)
+                    ? SelectableText(
+                        isEverydayEnglish
+                            ? 'Tap "Start Practice" or choose an everyday situation below to generate 1–2 sentences to repeat aloud.'
+                            : 'Tap "Start Pitch" or choose a presentation stage below to generate 1–2 sentences to repeat aloud.',
+                        key: const ValueKey('empty'),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          height: 1.45,
+                        ),
+                      )
+                    // 2) sentence exists but hidden → tap-to-reveal placeholder
+                    : !_revealed
+                        ? Container(
+                            key: const ValueKey('hidden'),
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 22),
+                            decoration: BoxDecoration(
+                              color: colors.primary.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: colors.primary.withValues(alpha: 0.25),
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Icon(Icons.visibility_off_rounded,
+                                    color: colors.primary, size: 26),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Tap to reveal the AI-generated line',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        // 3) revealed → original sentence
+                        : SelectableText(
+                            '“${widget.sentence}”',
+                            key: ValueKey(widget.sentence),
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              height: 1.38,
+                              color: colors.onSurface,
+                            ),
+                          ),
+              ),
+            ),
+                        
+            
+            const SizedBox(height: 18),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: _stages.map((stage) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      avatar: const Icon(Icons.bolt_rounded, size: 15),
+                      label: Text(stage.$1),
+                      visualDensity: VisualDensity.compact,
+                      onPressed:
+                          widget.canFetch ? () => widget.onStageSelected(stage.$2) : null,
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        ),
+      );
   }
 }
 
