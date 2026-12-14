@@ -14,17 +14,11 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   static const int _minimumTurnCount = 1;
   static const int _maximumTurnCount = 7;
 
-  static const Map<String, String> _lessonRoutes = {
-    'Presentation': '/presentation',
-    'Software Engineering Interview': '/seinterview',
-    'Everyday English': '/everyday-english',
-  };
-
   static const Map<String, String> _lessonDomains = {
-    'Presentation': 'project presentation',
+    'Presentation': 'Project presentation',
     'Software Engineering Interview':
-        'software engineering technical and behavioral interview',
-    'Everyday English': 'everyday casual and social English conversation',
+        'Software engineering behavioral interview',
+    'Everyday English': 'Everyday conversation',
   };
 
   static const Map<String, IconData> _lessonIcons = {
@@ -135,16 +129,15 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
   void _openLesson(BuildContext context, Lesson lesson, int turn) {
-    final route = _lessonRoutes[lesson.title];
     final domain = _lessonDomains[lesson.title];
-    if (route == null || domain == null) {
+    if (domain == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('No shadowing setup for "${lesson.title}" yet')),
       );
       return;
     }
     final uri = Uri(
-      path: route,
+      path: "/shadowing/practice",
       queryParameters: {
         'domain': domain,
         'level': lesson.level,

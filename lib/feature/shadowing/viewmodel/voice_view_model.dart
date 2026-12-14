@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:myfirstapp/feature/shadowing/service/tts_audio_player_service.dart';
 import 'package:myfirstapp/feature/shadowing/service/batch_accuracy_service.dart';
 import 'package:myfirstapp/feature/shadowing/service/gemini_speaker_service.dart';
@@ -22,16 +23,20 @@ class VoiceViewModel extends ChangeNotifier {
     required this._speakerService,
     required this._sessionService,
     required this._accuracyService,
+    required this._transcriber,
+    required this._ttsService,
+    required this._player,
     RecordingService? recorder,
-    TranscriptionService? transcriber,
-  }) : _recorder = recorder ?? RecordingService(),
-       _transcriber = transcriber ?? TranscriptionService();
+    
+  }) : _recorder = recorder ?? RecordingService();
 
   final GeminiSpeakerService _speakerService;
   final ShadowingSessionService _sessionService;
   final BatchAccuracyService _accuracyService;
   final RecordingService _recorder;
   final TranscriptionService _transcriber;
+  final GeminiTtsService _ttsService;
+  final TtsAudioPlayer _player;
 
   VoiceStatus _status = VoiceStatus.idle;
   String _message = 'Tap "Next Line" to get a practice sentence.';
@@ -120,26 +125,23 @@ class VoiceViewModel extends ChangeNotifier {
     final previousMessage = _message;
     _errorMessage = null;
 
-    final ttsService = GeminiTtsService(model: 'gemini-3.8-flash-lite-tts');
-    final player = TtsAudioPlayer();
-
     _set(VoiceStatus.speaking, 'Speaking the line...');
 
     try {
-      final audioBytes = await ttsService.synthesizeSpeech(
+      final audioBytes = await _ttsService.synthesizeSpeech(
         text: trimmed,
         characterId: 'Sulafat',
         tone: 'warm, clear, and conversational',
       );
-      await player.playBytes(audioBytes, extension: 'wav');
+      await _player.playBytes(audioBytes, extension: 'wav');
     } catch (error, stackTrace) {
       _errorMessage = error.toString();
       debugPrint('Voice playback failed: $error');
       debugPrintStack(stackTrace: stackTrace);
       _set(VoiceStatus.idle, 'Audio playback failed: $error');
     } finally {
-      ttsService.dispose();
-      await player.dispose();
+      _ttsService.dispose();
+      await _player.dispose();
       if (_errorMessage == null) {
         _set(previousStatus, previousMessage);
       }

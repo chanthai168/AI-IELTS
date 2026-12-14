@@ -1,28 +1,29 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:myfirstapp/app/router/casual_chart_route.dart';
+import 'package:myfirstapp/app/router/learn_speaking_route.dart';
 import 'package:myfirstapp/feature/onboarding/onboarding_screen.dart';
+import 'package:myfirstapp/feature/onboarding/onboarding_setting_service.dart';
 import 'package:myfirstapp/feature/setting/view/onboarding_screen.dart';
-import 'package:provider/provider.dart';
 import 'package:myfirstapp/app/router/animated_branch_container.dart';
 import 'package:myfirstapp/app/router/listening_route.dart';
 import 'package:myfirstapp/app/router/shadowing_route.dart';
 import 'package:myfirstapp/app/router/transitions.dart';
 import 'package:myfirstapp/feature/home/home.dart';
 import 'package:myfirstapp/feature/listening_reading/listening_reading_screen.dart';
-import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:myfirstapp/feature/shadowing/showdowing_screen.dart';
 import 'package:myfirstapp/feature/shell/scaffold_with_navbar.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-GoRouter createRouter(AppSettings settings) => GoRouter(
+GoRouter createRouter(OnboardingSettings onboarding) => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/',
-  refreshListenable: settings, // ← THE FIX
+  refreshListenable: onboarding, 
   redirect: (context, state) {
     final isOnboarding = state.matchedLocation == '/onboarding';
-    if (!settings.onboarded && !isOnboarding) return '/onboarding';
-    if (settings.onboarded && isOnboarding) return '/';
+    if (!onboarding.onboarded && !isOnboarding) return '/onboarding';
+    if (onboarding.onboarded && isOnboarding) return '/';
     return null;
   },
   routes: [
@@ -69,7 +70,6 @@ GoRouter createRouter(AppSettings settings) => GoRouter(
       ],
     ),
 
-    // ===== Keep all your other routes (shadowing, listening...) =====
     GoRoute(
       path: '/shadowing',
       name: 'shadowing',
@@ -82,22 +82,7 @@ GoRouter createRouter(AppSettings settings) => GoRouter(
       ),
     ),
 
-    shadowingRoute(
-      path: '/seinterview',
-      name: 'seinterview',
-      defaultDomain: 'software engineering technical & behavioral interview',
-    ),
-    shadowingRoute(
-      path: '/everyday-english',
-      name: 'everyday-english',
-      defaultDomain: 'everyday casual & social English conversation',
-    ),
-    shadowingRoute(
-      path: '/presentation',
-      name: 'presentation',
-      defaultDomain: 'project presentation',
-    ),
-
+    /// listening and Reading
     GoRoute(
       path: '/listening',
       name: 'listening',
@@ -109,7 +94,11 @@ GoRouter createRouter(AppSettings settings) => GoRouter(
         duration: const Duration(milliseconds: 300),
       ),
     ),
+
+    shadowingRoute(),
     listeningSessionRoute(),
     readingSessionRoute(),
-  ],
+    casualChatRoute(),
+    learnSpeakingRoute(),
+  ]
 );

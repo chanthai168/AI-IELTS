@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'shadowing_session_service.dart';
 
 class TurnEvaluation {
@@ -51,13 +52,13 @@ class BatchEvaluationResult {
 }
 
 class BatchAccuracyService {
-  final String apiKey;
-  final String model;
+  final AppSettings _setting;
 
   BatchAccuracyService({
-    required this.apiKey,
-    this.model = 'gemini-2.5-flash',
+    required this._setting,
   });
+
+
 
   static const String _systemPrompt = '''
 You are an English speaking coach evaluating upper-intermediate (B2) project presentation shadowing practice.
@@ -75,7 +76,7 @@ Return ONLY valid JSON matching this exact structure:
     }
 
     final uri = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
+      'https://generativelanguage.googleapis.com/v1beta/models/${_setting.model}:generateContent?key=${_setting.apiKey}',
     );
 
     final turnsPayload = turns.map((t) => t.toJson()).toList();

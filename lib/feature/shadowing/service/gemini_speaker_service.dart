@@ -1,19 +1,18 @@
 import 'dart:convert';
 import 'dart:core';
 import 'package:http/http.dart' as http;
+import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 
 class GeminiSpeakerService {
-  final String apiKey;
-  final String model;
   final String domain;
   final String proficiencyLevel;
+  final AppSettings _settings;
 
   /// Keeps prior lines available so the model can avoid repeating them.
   final List _conversationHistory = [];
 
   GeminiSpeakerService({
-    required this.apiKey,
-    this.model = 'gemini-2.5-flash',
+    required this._settings,
     this.domain = 'project presentation',
     this.proficiencyLevel = 'upper-intermediate (B2)',
   });
@@ -45,7 +44,7 @@ class GeminiSpeakerService {
     });
 
     final uri = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
+      'https://generativelanguage.googleapis.com/v1beta/models/${_settings.model}:generateContent?key=${_settings.apiKey}',
     );
 
     final body = jsonEncode({

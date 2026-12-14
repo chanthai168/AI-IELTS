@@ -10,15 +10,15 @@ import 'package:myfirstapp/feature/listening_reading/view/domain_reading_screen.
 import 'package:myfirstapp/feature/listening_reading/view/listening_task_screen.dart';
 import 'package:myfirstapp/feature/listening_reading/viewmodel/listening_task_view_model.dart';
 import 'package:myfirstapp/feature/listening_reading/viewmodel/listening_view_model.dart';
+import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:provider/provider.dart';
-
-final apiKey = GeminiKey.geminiKey;
 
 GoRoute readingSessionRoute() {
   return GoRoute(
     path: '/listening/session',
     name: 'listening-session',
     pageBuilder: (context, state) {
+      final settings = context.read<AppSettings>();
       final domain = state.uri.queryParameters['domain'] ?? 'Technology';
       final level =
       state.uri.queryParameters['level'] ?? 'Upper-Intermediate';
@@ -33,16 +33,16 @@ GoRoute readingSessionRoute() {
             domain: domain,
             level: level,
             contentService: ListeningContentService(
-              apiKey: apiKey,
-              model: 'gemini-3.1-flash-lite',
+              apiKey: settings.apiKey,
+              model: settings.model,
             ),
             quizService: ListeningQuizService(
-              apiKey: apiKey,
-              model: 'gemini-3.1-flash-lite',
+              apiKey: settings.apiKey,
+              model: settings.model,
             ),
             evaluationService: ListeningEvaluationService(
-              apiKey: apiKey,
-              model: 'gemini-3.1-flash-lite',
+              apiKey: settings.apiKey,
+              model: settings.model,
             ),
           ),
           child: DomainListeningScreen(domain: domain, level: level),
@@ -57,6 +57,7 @@ GoRoute listeningSessionRoute(){
   GoRoute(
     path: '/listening/practice',
     builder: (context, state) {
+      final settings = context.read<AppSettings>();
       final q = state.uri.queryParameters;
       final domain = q['domain'] ?? 'Everyday English';
       final level = q['level'] ?? 'Upper-Intermediate';
@@ -67,10 +68,19 @@ GoRoute listeningSessionRoute(){
           domain: domain,
           level: level,
           totalTasks: tasks,
-          contentService: context.read<ListeningContentService>(),
-          quizService: context.read<ListeningQuizService>(),
-          evaluationService: context.read<ListeningEvaluationService>(),
-          audioService: context.read<ListeningAudioService>(),
+          contentService: ListeningContentService(
+            apiKey: settings.apiKey,
+            model: settings.model
+            ),
+          quizService: ListeningQuizService(
+            apiKey: settings.apiKey,
+            model: settings.model
+            ),
+          evaluationService: ListeningEvaluationService(
+            apiKey: settings.apiKey,
+            model: settings.evaluationModel
+            ),
+          audioService: ListeningAudioService(settings: settings),
         ),
         child: ListeningTaskScreen(domain: domain, level: level),
       );

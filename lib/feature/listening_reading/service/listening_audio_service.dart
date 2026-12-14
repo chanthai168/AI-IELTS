@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:myfirstapp/feature/shadowing/service/tts_audio_player_service.dart';
 import 'package:myfirstapp/feature/shadowing/service/tts_service.dart';
 
@@ -10,12 +11,12 @@ import 'package:myfirstapp/feature/shadowing/service/tts_service.dart';
 /// another TTS call.
 class ListeningAudioService {
   ListeningAudioService({
-    this.model = 'gemini-3.8-flash-lite-tts',
+    required this._settings,
     this.voice = 'Sulafat',
     this.tone = 'clear, natural and conversational',
   });
 
-  final String model;
+  final AppSettings _settings;
   final String voice;
   final String tone;
 
@@ -23,7 +24,7 @@ class ListeningAudioService {
 
   /// Returns WAV bytes for [text].
   Future<Uint8List> synthesize(String text) async {
-    final tts = GeminiTtsService(model: model);
+    final tts = GeminiTtsService(settings: _settings);
     try {
       final bytes = await tts.synthesizeSpeech(
         text: text.trim(),

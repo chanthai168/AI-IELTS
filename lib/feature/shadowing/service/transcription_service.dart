@@ -1,32 +1,27 @@
 import 'dart:convert';
-
 import 'package:cross_file/cross_file.dart';
 import 'package:http/http.dart' as http;
-import 'package:myfirstapp/common/gemini_key.dart';
+import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 
 class TranscriptionService {
   TranscriptionService({
-    String? apiKey,
+    required this._settings,
     http.Client? client,
-  })  : apiKey = GeminiKey.geminiKey,
-        _client = client ?? http.Client();
+  })  : _client = client ?? http.Client();
 
-  final String apiKey;
+  final AppSettings _settings;
   final http.Client _client;
 
-  static final _endpoint = Uri.parse(
-    'https://generativelanguage.googleapis.com/v1beta/'
-    'models/gemini-3.5-transcribe:generateContent',
-  );
+static const _baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
 
   /// [path] is a file path on mobile and a blob URL on web.
   Future<String> transcribe(String path) async {
     final bytes = await XFile(path).readAsBytes();
-
+    final endpoint = Uri.parse('$_baseUrl/${_settings.sttModel}:generateContent');
     final res = await _client.post(
-      _endpoint,
+      endpoint,
       headers: {
-        'x-goog-api-key': apiKey,
+        'x-goog-api-key': _settings.apiKey,
         'Content-Type': 'application/json',
       },
       body: jsonEncode({

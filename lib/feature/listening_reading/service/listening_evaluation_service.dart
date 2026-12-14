@@ -44,12 +44,12 @@ Rules:
     final json = await _client.generateJson(
       systemInstruction: systemPrompt,
       userPrompt: '''
-Passage:
-${content.fullText}
+      Passage:
+      ${content.fullText}
 
-User Session Answers ({question, userAnswer}):
-$payload
-''',
+      User Session Answers ({question, userAnswer}):
+      $payload
+      ''',
       temperature: 0.3,
     );
 

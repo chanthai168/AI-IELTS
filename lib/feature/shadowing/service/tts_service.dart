@@ -3,18 +3,15 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
-import 'package:myfirstapp/common/gemini_key.dart';
+import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 
 class GeminiTtsService {
   GeminiTtsService({
-    this.model = 'gemini-3.8-flash-lite-tts',
+    required this._settings,
     http.Client? httpClient,
   }) : _httpClient = httpClient ?? http.Client();
-
-  final String apiKey = GeminiKey.geminiKey;
-  final String model;
   final http.Client _httpClient;
-
+  final AppSettings _settings;
   /// Sends [text], [characterId] (voice name/ID), and [tone] to Gemini,
   /// decodes the response and returns WAV file bytes.
   Future<Uint8List> synthesizeSpeech({
@@ -33,7 +30,7 @@ class GeminiTtsService {
     }
 
     final payload = {
-      'model': model,
+      'model': _settings.ttsModel,
       'input': [
         {
           'type': 'user_input',
@@ -50,7 +47,7 @@ class GeminiTtsService {
 
     final response = await _httpClient.post(
       uri,
-      headers: {'Content-Type': 'application/json', 'x-goog-api-key': apiKey},
+      headers: {'Content-Type': 'application/json', 'x-goog-api-key': _settings.apiKey},
       body: jsonEncode(payload),
     );
 

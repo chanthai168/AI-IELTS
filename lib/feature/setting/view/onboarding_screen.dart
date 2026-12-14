@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myfirstapp/feature/onboarding/onboarding_setting_service.dart';
 import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:provider/provider.dart';
 
@@ -165,8 +166,8 @@ class SettingsScreen extends StatelessWidget {
     if (confirmed != true || !context.mounted) return;
 
     // Flipping `onboarded` back to false will re-trigger your root
-    // Consumer<AppSettings> to show the onboarding flow.
-    await context.read<AppSettings>().resetOnboarding();
+    // Consumer<OnboardingSettings> to show the onboarding flow.
+    await context.read<OnboardingSettings>().unComplete();
 
     // If your onboarding lives behind a route instead of a conditional
     // at the root, uncomment and adjust:

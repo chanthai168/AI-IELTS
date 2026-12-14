@@ -7,8 +7,10 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color.fromARGB(255, 241, 240, 241),
       appBar: AppBar(
-        title: Text("AI Ielts",),
+        backgroundColor:const Color.fromARGB(255, 241, 240, 241),
+        title: Text("AI IELTS",),
         centerTitle: true,
       ),
       body: Padding(
@@ -22,14 +24,20 @@ class HomeScreen extends StatelessWidget {
               route: '/shadowing',
             ),
             ModeActionCard(
-              title: 'Casual chat',
-              color: const Color(0xFF00E5FF),
-              route: '/casual-chat',
-            ),
-            ModeActionCard(
               title: 'Listening & Reading',
               color: const Color(0xFFB4E614),
               route: '/listening',
+            ),
+            ModeActionCard(
+              title: 'Learn Speaking',
+              color: const Color.fromARGB(255, 230, 20, 31),
+              route: '/learn-speaking',
+            ),
+
+            ModeActionCard(
+              title: 'Speaking Test',
+              color: const Color(0xFF00E5FF),
+              route: '/casual-chat',
             ),
           ],
         ),

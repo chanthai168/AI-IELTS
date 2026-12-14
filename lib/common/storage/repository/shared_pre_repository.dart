@@ -25,6 +25,8 @@ class PreferencesRepository {
   double getDouble(String key, {double fallback = 0.0}) =>
       _prefs.getDouble(key, defaultValue: fallback);
 
+  // =========== Setter ============
+  
   Future<void> setBool(String key, bool value)   => _prefs.setBool(key, value);
   Future<void> setString(String key, String v)   => _prefs.setString(key, v);
   Future<void> setInt(String key, int v)         => _prefs.setInt(key, v);
