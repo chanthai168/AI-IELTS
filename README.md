@@ -1,17 +1,43 @@
-# myfirstapp
+# AI IELTS
 
-A new Flutter project.
+AI IELTS is a Flutter app for practicing English with AI-assisted speaking,
+listening, reading, and pronunciation activities.
 
-## Getting Started
+## Practice modes
 
-This project is a starting point for a Flutter application.
+- **Shadowing** — listen to generated practice lines, repeat them aloud, and
+  receive transcription and batch feedback.
+- **Listening & Reading** — practice comprehension with listening exercises
+  and reading passages.
+- **Learn Speaking** — work through structured speaking practice.
+- **Speaking Test** — practice conversational speaking with AI feedback.
 
-A few resources to get you started if this is your first Flutter project:
+## Requirements
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter SDK with Dart 3.14 or newer
+- A Gemini API key
+- Internet access for Gemini-powered features
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Getting started
+
+```shell
+git clone https://github.com/chanthai168/AI-IELTS.git
+cd AI-IELTS
+flutter pub get
+flutter run
+```
+
+On first launch, enter a Gemini API key in the onboarding screen. You can
+create a key in [Google AI Studio](https://aistudio.google.com/apikey). The
+app saves the key in local shared preferences and uses it for Gemini requests.
+Shared preferences are not encrypted storage, so protect access to your device
+and never commit API keys to the repository.
+
+Gemini features require a valid key and may be subject to Google API quotas and
+rate limits.
+
+## Project layout
+
+- `lib/app/` — app routing and theme
+- `lib/common/` — shared storage and app utilities
+- `lib/feature/` — practice modes and their services, view models, and screens
