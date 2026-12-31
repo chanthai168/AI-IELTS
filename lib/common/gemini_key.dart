@@ -1,5 +1,3 @@
-
 class GeminiKey {
-  static String geminiKey = "[REDACTED]";
-  static final keyRef = "gemini_api_key";
+  static const keyRef = "gemini_api_key";
 }
