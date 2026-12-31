@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:myfirstapp/feature/shadowing/service/tts_audio_player_service.dart';
@@ -27,7 +29,6 @@ class VoiceViewModel extends ChangeNotifier {
     required this._ttsService,
     required this._player,
     RecordingService? recorder,
-    
   }) : _recorder = recorder ?? RecordingService();
 
   final GeminiSpeakerService _speakerService;
@@ -140,8 +141,6 @@ class VoiceViewModel extends ChangeNotifier {
       debugPrintStack(stackTrace: stackTrace);
       _set(VoiceStatus.idle, 'Audio playback failed: $error');
     } finally {
-      _ttsService.dispose();
-      await _player.dispose();
       if (_errorMessage == null) {
         _set(previousStatus, previousMessage);
       }
@@ -283,6 +282,8 @@ class VoiceViewModel extends ChangeNotifier {
     _isDisposed = true;
     _recorder.dispose();
     _transcriber.dispose();
+    _ttsService.dispose();
+    unawaited(_player.dispose());
     super.dispose();
   }
 }

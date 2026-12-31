@@ -48,13 +48,14 @@ class ShadowingSessionService {
         'No target sentence set. Call setCurrentTarget() first.',
       );
     }
-
+    
     final turn = ShadowingTurn(
       turnNumber: _turns.length + 1,
       targetSentence: target,
       userTranscript: userTranscript.trim(),
       timestamp: DateTime.now(),
     );
+
 
     _turns.add(turn);
     return turn;

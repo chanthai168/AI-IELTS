@@ -1,7 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myfirstapp/app/router/transitions.dart';
-import 'package:myfirstapp/common/gemini_key.dart';
 import 'package:myfirstapp/feature/listening_reading/service/content_service.dart';
 import 'package:myfirstapp/feature/listening_reading/service/listening_audio_service.dart';
 import 'package:myfirstapp/feature/listening_reading/service/listening_evaluation_service.dart';

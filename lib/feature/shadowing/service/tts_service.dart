@@ -10,8 +10,10 @@ class GeminiTtsService {
     required this._settings,
     http.Client? httpClient,
   }) : _httpClient = httpClient ?? http.Client();
+
   final http.Client _httpClient;
   final AppSettings _settings;
+  
   /// Sends [text], [characterId] (voice name/ID), and [tone] to Gemini,
   /// decodes the response and returns WAV file bytes.
   Future<Uint8List> synthesizeSpeech({
@@ -62,7 +64,9 @@ class GeminiTtsService {
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('Gemini TTS response was not a JSON object.');
     }
+
     final base64Audio = _extractBase64Audio(decoded);
+
     if (base64Audio == null || base64Audio.isEmpty) {
       throw StateError('No audio data found in Gemini response.');
     }

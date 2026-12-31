@@ -13,6 +13,7 @@ class TtsAudioPlayer {
     String extension = 'wav',
   }) async {
     final mimeType = extension == 'mp3' ? 'audio/mpeg' : 'audio/wav';
+    await _player.stop();
     final playbackError = Completer<Object>();
     final errorSubscription = _player.errorStream.listen((error) {
       if (!playbackError.isCompleted) {

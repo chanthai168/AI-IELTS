@@ -55,8 +55,8 @@ class GeminiSpeakerService {
       },
       'contents': _conversationHistory,
       'generationConfig': {
-        'temperature': 0.7,
-        'maxOutputTokens': 100,
+        'temperature': 1.0,
+        'maxOutputTokens': 256,
       },
     });
 

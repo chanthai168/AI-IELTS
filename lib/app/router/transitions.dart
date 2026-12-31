@@ -24,8 +24,7 @@ CustomTransitionPage<T> slidePage<T>({
     reverseTransitionDuration: duration,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       return SlideTransition(
-        position: Tween<Offset>(begin: begin, end: Offset.zero)
-            .animate(CurvedAnimation(parent: animation, curve: curve)),
+        position: Tween<Offset>(begin: begin, end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: curve)),
         child: child,
       );
     },

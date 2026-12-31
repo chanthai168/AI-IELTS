@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
+  
   WidgetsFlutterBinding.ensureInitialized();
 
   final prefs = await SharedPreferences.getInstance();
@@ -25,7 +26,6 @@ void main() async {
         Provider.value(value: prefsRepo),
         ChangeNotifierProvider<AppSettings>.value(value: appSettings),
         ChangeNotifierProvider<OnboardingSettings>.value(value: onboarding),
-
       ],
       child: const MyApp(), // ← no more Consumer here
     ),

@@ -12,7 +12,7 @@ class TranscriptionService {
   final AppSettings _settings;
   final http.Client _client;
 
-static const _baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
+  static const _baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
 
   /// [path] is a file path on mobile and a blob URL on web.
   Future<String> transcribe(String path) async {
@@ -39,8 +39,8 @@ static const _baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models
         ],
         'generationConfig': {
           'audioTranscriptionConfig': {
-            'languageCodes': [], // auto-detect, or e.g. ['th-TH', 'en-US']
-            'mode': 'SMART', // or 'VERBATIM'
+            'languageCodes': [], 
+            'mode': 'VERBATIM', 
           }
         },
       }),

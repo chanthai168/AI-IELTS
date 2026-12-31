@@ -36,15 +36,21 @@ GoRouter createRouter(OnboardingSettings onboarding) => GoRouter(
 
     // 2. Main app with bottom navigation
     StatefulShellRoute(
+
+      // Bottom Navigation 
       builder: (context, state, navigationShell) {
         return ScaffoldWithNavBar(navigationShell: navigationShell);
       },
+
+      // Decide which screen to render frame by frame, which to freeze  
       navigatorContainerBuilder: (context, navigationShell, children) {
         return AnimatedBranchContainer(
           currentIndex: navigationShell.currentIndex,
           children: children,
         );
       },
+
+      // Each screen 
       branches: [
         // Tab 0: Home
         StatefulShellBranch(

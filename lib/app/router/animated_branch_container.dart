@@ -16,9 +16,12 @@ class AnimatedBranchContainer extends StatelessWidget {
     return Stack(
       children: [
         for (final (index, child) in children.indexed)
+          
           AnimatedSlide(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOutCirc,
+
+            
             // branches left of current sit at -1, right of current at +1
             offset: Offset((index - currentIndex).toDouble(), 0),
             
