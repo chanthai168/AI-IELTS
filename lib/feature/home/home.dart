@@ -51,13 +51,13 @@ class HomeScreen extends StatelessWidget {
               ),
               ModeActionCard(
                 title: 'Learn Speaking',
-                subtitle: 'Structured answers & band 9 vocabulary',
+                subtitle: 'Talk with AI to improve speaking skill',
                 icon: Icons.school_rounded,
                 color: const Color(0xFFEF4444), // Coral Red
                 route: '/learn-speaking',
               ),
               ModeActionCard(
-                title: 'Speaking Test',
+                title: 'IELTS Speaking Test',
                 subtitle: 'Real-time mock exam with AI feedback',
                 icon: Icons.mic_rounded,
                 color: const Color(0xFF06B6D4), // Deep Cyan

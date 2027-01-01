@@ -68,7 +68,7 @@ class SettingsScreen extends StatelessWidget {
               icon: const Icon(Icons.refresh),
               label: const Text('Re-run onboarding'),
               style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: const Size.fromHeight(60),
               ),
             ),
           ),

@@ -25,7 +25,7 @@ class CasualChatScreen extends StatelessWidget {
         ),
         title: Text(
           vm.stage == CasualChatStage.configuring
-              ? 'Casual Voice Chat'
+              ? 'IELTS Speaking Test'
               : vm.selectedDomain,
         ),
         actions: [
@@ -77,19 +77,6 @@ class _SetupView extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(
-                'Practice Real-Time Speaking',
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Speak naturally for ${vm.targetTurns} turns. Your voice is recorded cleanly for AI fluency feedback.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
               const SizedBox(height: 20),
 
               // 1. Who speaks first
@@ -167,14 +154,13 @@ class _SetupView extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(12),
+                              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                               '${vm.targetTurns} Turns',
                               style: theme.textTheme.labelLarge?.copyWith(
-                                color: theme.colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.bold,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -223,9 +209,9 @@ class _SetupView extends StatelessWidget {
                             backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
                             side: BorderSide.none,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20.0), // Change this value as needed
+                              borderRadius: BorderRadius.circular(30.0), // Change this value as needed
                             ),
-
+                            padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
                             label: Text(d),
                             selected: selected,
                             onSelected: (_) => vm.setDomain(d),
@@ -236,6 +222,13 @@ class _SetupView extends StatelessWidget {
                   ),
                 ),
               ),
+            
+              Text(
+                'Speak naturally for ${vm.targetTurns} turns. Your voice is recorded cleanly for AI fluency feedback.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),
@@ -243,7 +236,7 @@ class _SetupView extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: SizedBox(
             width: double.infinity,
-            height: 52,
+            height: 60,
             child: FilledButton.icon(
               onPressed: vm.startConversation,
               icon: const Icon(Icons.mic),

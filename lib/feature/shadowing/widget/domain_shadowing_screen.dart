@@ -149,7 +149,7 @@ class _TurnStepperHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,8 +342,9 @@ class _TeleprompterCardState extends State<_TeleprompterCard> {
                   onPressed: widget.canFetch ? widget.onNext : null,
                   style: FilledButton.styleFrom(
                     visualDensity: VisualDensity.compact,
+                    backgroundColor: Theme.of(context).colorScheme.secondary,
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
                   ),
                   icon: const Icon(Icons.auto_awesome_rounded, size: 16),
                   label: Text(
@@ -426,9 +427,17 @@ class _TeleprompterCardState extends State<_TeleprompterCard> {
                     child: ActionChip(
                       avatar: const Icon(Icons.bolt_rounded, size: 15),
                       label: Text(stage.$1),
+                      backgroundColor: Colors.grey.withValues(alpha: 0.2),
+                      
                       visualDensity: VisualDensity.compact,
                       onPressed:
                           widget.canFetch ? () => widget.onStageSelected(stage.$2) : null,
+                      
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20), // Adjust the corner radius
+                          side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.1), width: 1), // Define the border here
+                        ),
+
                     ),
                   );
                 }).toList(),

@@ -178,9 +178,9 @@ class _TaskCountPicker extends StatelessWidget {
                   backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
                   side: BorderSide.none,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20.0), // Change this value as needed
+                    borderRadius: BorderRadius.circular(30.0), // Change this value as needed
                   ),
-
+                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
                   label: Text('$n tasks'),
                   selected: n == value,
                   onSelected: (_) => onChanged(n),

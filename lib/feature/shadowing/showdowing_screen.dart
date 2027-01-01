@@ -180,7 +180,7 @@ class _TurnSelectorBar extends StatelessWidget {
             color: colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+              color: colorScheme.outlineVariant.withValues(alpha: 0.2),
               width: 1,
             ),
             boxShadow: [
@@ -313,7 +313,7 @@ class _LessonCard extends StatelessWidget {
         color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          color: colorScheme.outlineVariant.withValues(alpha: 0.2),
           width: 1,
         ),
         boxShadow: [
