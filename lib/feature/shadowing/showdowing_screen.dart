@@ -153,118 +153,87 @@ class _TurnSelectorBar extends StatelessWidget {
     required this.turn,
     required this.onIncreaseTurn,
     required this.onDecreaseTurn,
+    this.minTurn = 1,
+    this.maxTurn,
   });
 
   final int turn;
   final VoidCallback onIncreaseTurn;
   final VoidCallback onDecreaseTurn;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconButton(
-            tooltip: 'Increase turns',
-            onPressed: onIncreaseTurn,
-            icon: const Icon(Icons.arrow_upward),
-          ),
-          IconButton(
-            tooltip: 'Decrease turns',
-            onPressed: onDecreaseTurn,
-            icon: const Icon(Icons.arrow_downward),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '${turn.toString()} turns',
-            style: const TextStyle(fontSize: 18),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Material 3 card with proper ripple + chevron affordance.
-/// Kept private so `_ShadowingScreenState` owns its presentation.
-class _LessonCard extends StatelessWidget {
-  const _LessonCard({
-    required this.lesson,
-    required this.leadingIcon,
-    this.onTap,
-  });
-
-  final Lesson lesson;
-  final IconData leadingIcon;
-  final VoidCallback? onTap;
+  final int minTurn;
+  final int? maxTurn;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: colorScheme.surfaceContainerLow,
-      clipBehavior: Clip.antiAlias, // ripples honour the rounded corners
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+    final canDecrease = turn > minTurn;
+    final canIncrease = maxTurn == null || turn < maxTurn!;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.shadow.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // Leading icon chip
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  leadingIcon,
-                  color: colorScheme.onPrimaryContainer,
+              _StepperButton(
+                icon: Icons.remove_rounded,
+                tooltip: 'Decrease turns',
+                enabled: canDecrease,
+                onTap: canDecrease ? onDecreaseTurn : null,
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 92),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$turn',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.onSurface,
+                          height: 1.1,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      Text(
+                        turn == 1 ? 'TURN' : 'TURNS',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.8,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: 16),
-
-              // Title + level
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      lesson.number,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      lesson.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    _LevelChip(level: lesson.level),
-                  ],
-                ),
-              ),
-
-              // Navigable affordance
-              Icon(
-                Icons.arrow_forward,
-                color: colorScheme.onSurfaceVariant,
+              _StepperButton(
+                icon: Icons.add_rounded,
+                tooltip: 'Increase turns',
+                enabled: canIncrease,
+                onTap: canIncrease ? onIncreaseTurn : null,
               ),
             ],
           ),
@@ -274,27 +243,222 @@ class _LessonCard extends StatelessWidget {
   }
 }
 
-class _LevelChip extends StatelessWidget {
-  const _LevelChip({required this.level});
-  final String level;
+class _StepperButton extends StatelessWidget {
+  const _StepperButton({
+    required this.icon,
+    required this.tooltip,
+    required this.enabled,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: enabled
+            ? colorScheme.primary.withValues(alpha: 0.12)
+            : colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(
+              icon,
+              size: 20,
+              color: enabled
+                  ? colorScheme.primary
+                  : colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Material 3 card with subtle border, top meta row, and circular chevron affordance.
+/// Kept private so `_ShadowingScreenState` owns its presentation.
+class _LessonCard extends StatelessWidget {
+  const _LessonCard({
+    required this.lesson,
+    required this.leadingIcon,
+    this.accentColor,
+    this.onTap,
+  });
+
+  final Lesson lesson;
+  final IconData leadingIcon;
+  final Color? accentColor;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final accent = accentColor ?? colorScheme.primary;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: colorScheme.secondaryContainer,
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.shadow.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias, // ripples honour the rounded corners
+        child: InkWell(
+          onTap: onTap,
+          splashColor: accent.withValues(alpha: 0.12),
+          highlightColor: accent.withValues(alpha: 0.06),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                // Leading icon badge with soft tinted background
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        accent.withValues(alpha: 0.18),
+                        accent.withValues(alpha: 0.08),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: accent.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  child: Icon(
+                    leadingIcon,
+                    color: accent,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+
+                // Meta row (number + level) and title
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            lesson.number.toUpperCase(),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _LevelChip(level: lesson.level),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        lesson.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                // Circular chevron affordance
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.6),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    color: colorScheme.onSurfaceVariant,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LevelChip extends StatelessWidget {
+  const _LevelChip({required this.level});
+
+  final String level;
+
+  Color _chipColor(BuildContext context) {
+    final normalized = level.toLowerCase();
+    if (normalized.contains('a1') || normalized.contains('a2') || normalized.contains('beginner')) {
+      return const Color(0xFF10B981); // Emerald
+    }
+    if (normalized.contains('b1') || normalized.contains('b2') || normalized.contains('intermediate')) {
+      return const Color.fromARGB(255, 1, 145, 21); // Amber
+    }
+    if (normalized.contains('c1') || normalized.contains('c2') || normalized.contains('advanced')) {
+      return const Color(0xFFEF4444); // Coral Red
+    }
+    return Theme.of(context).colorScheme.primary;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _chipColor(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         level,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: colorScheme.onSecondaryContainer,
-          fontWeight: FontWeight.w500,
-        ),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+              fontSize: 10.5,
+              letterSpacing: 0.3,
+            ),
       ),
     );
   }

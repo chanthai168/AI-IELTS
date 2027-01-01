@@ -1,7 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:myfirstapp/feature/casual_chat/model/casual_chat_models.dart';
-import 'package:myfirstapp/feature/casual_chat/viewmodel/casual_chat_view_model.dart';
+import 'package:myfirstapp/common/widget/mode_chip.dart';
+import 'package:myfirstapp/feature/speech_to_speech/model/casual_chat_models.dart';
+import 'package:myfirstapp/feature/speech_to_speech/viewmodel/casual_chat_view_model.dart';
 import 'package:provider/provider.dart';
 
 class CasualChatScreen extends StatelessWidget {
@@ -110,25 +111,27 @@ class _SetupView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<FirstSpeaker>(
-                          segments: const [
-                            ButtonSegment(
-                              value: FirstSpeaker.aiFirst,
-                              icon: Icon(Icons.smart_toy_outlined),
-                              label: Text('AI Speaks First'),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        child: Row(
+                          children: [
+                            ModeChip(
+                              selected: vm.firstSpeaker == FirstSpeaker.aiFirst,
+                              icon: Icons.smart_toy_rounded,
+                              label: 'AI Speaks First',
+                              onTap: () => vm.setFirstSpeaker(FirstSpeaker.aiFirst),
                             ),
-                            ButtonSegment(
-                              value: FirstSpeaker.userFirst,
-                              icon: Icon(Icons.mic_outlined),
-                              label: Text('I Speak First'),
+                            ModeChip(
+                              selected: vm.firstSpeaker == FirstSpeaker.userFirst,
+                              icon: Icons.mic_rounded,
+                              label: 'I Speak First',
+                              onTap: () => vm.setFirstSpeaker(FirstSpeaker.userFirst),
                             ),
                           ],
-                          selected: {vm.firstSpeaker},
-                          onSelectionChanged: (selection) {
-                            vm.setFirstSpeaker(selection.first);
-                          },
                         ),
                       ),
                     ],
@@ -216,6 +219,13 @@ class _SetupView extends StatelessWidget {
                         children: CasualChatViewModel.availableDomains.map((d) {
                           final selected = vm.selectedDomain == d;
                           return ChoiceChip(
+                            selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+                            side: BorderSide.none,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20.0), // Change this value as needed
+                            ),
+
                             label: Text(d),
                             selected: selected,
                             onSelected: (_) => vm.setDomain(d),

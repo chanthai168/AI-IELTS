@@ -1,4 +1,4 @@
-import 'package:go_router/go_router.dart';   // ← add this
+import 'package:go_router/go_router.dart'; // ← add this
 import 'package:material_ui/material_ui.dart';
 import 'package:myfirstapp/app/router/app_router.dart';
 import 'package:myfirstapp/app/theme.dart';
@@ -10,7 +10,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
-  
   WidgetsFlutterBinding.ensureInitialized();
 
   final prefs = await SharedPreferences.getInstance();
@@ -22,7 +21,7 @@ void main() async {
 
   runApp(
     MultiProvider(
-      providers: [  
+      providers: [
         Provider.value(value: prefsRepo),
         ChangeNotifierProvider<AppSettings>.value(value: appSettings),
         ChangeNotifierProvider<OnboardingSettings>.value(value: onboarding),
@@ -50,17 +49,14 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return  Selector<AppSettings,bool>(
-      selector: (_,settings) => settings.isDark,
-      builder: (context, isDark, _) {
-        return MaterialApp.router(
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
-          debugShowCheckedModeBanner: false,
-          routerConfig: _router, 
-        );
-      },
+    final isDark = context.watch<AppSettings>().isDark;
+
+    return MaterialApp.router(
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      debugShowCheckedModeBanner: false,
+      routerConfig: _router,
     );
   }
 }

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:mp_audio_stream/mp_audio_stream.dart';
-import 'package:myfirstapp/feature/casual_chat/model/casual_chat_models.dart';
+import 'package:myfirstapp/feature/speech_to_speech/model/casual_chat_models.dart';
 import 'package:record/record.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 

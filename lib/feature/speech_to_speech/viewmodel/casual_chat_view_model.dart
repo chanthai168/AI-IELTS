@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:myfirstapp/feature/casual_chat/model/casual_chat_models.dart';
-import 'package:myfirstapp/feature/casual_chat/service/casual_evaluation_service.dart';
-import 'package:myfirstapp/feature/casual_chat/service/casual_live_audio_service.dart';
+import 'package:myfirstapp/feature/speech_to_speech/model/casual_chat_models.dart';
+import 'package:myfirstapp/feature/speech_to_speech/service/casual_evaluation_service.dart';
+import 'package:myfirstapp/feature/speech_to_speech/service/casual_live_audio_service.dart';
 
 class _PendingEvaluation {
   final String domain;
@@ -15,7 +15,7 @@ class _PendingEvaluation {
   });
 }
 
-class LearnSpeakingChatViewModel extends ChangeNotifier {
+class CasualChatViewModel extends ChangeNotifier {
   final CasualLiveAudioService liveService;
   final CasualEvaluationService evaluationService;
 
@@ -43,7 +43,7 @@ class LearnSpeakingChatViewModel extends ChangeNotifier {
   _PendingEvaluation? _pendingEvaluation;
   bool _evaluationRetryAvailable = false;
 
-  LearnSpeakingChatViewModel({
+  CasualChatViewModel({
     required this.liveService,
     required this.evaluationService,
   }) {
@@ -128,16 +128,6 @@ class LearnSpeakingChatViewModel extends ChangeNotifier {
     await liveService.startLiveSession(
       domain: _selectedDomain,
       firstSpeaker: _firstSpeaker,
-      systemPrompt: 'You are a patient, encouraging, and natural English speaking coach. Your goal is to help the user build speaking fluency and confidence through realistic conversation.'
-'Follow these rules strictly:'
-'1. Keep it concise: Limit your responses to 2–3 short, natural sentences. The user should speak more than you.'
-'2. Drive the conversation: Always end your response with one engaging, open-ended question related to the topic "$_selectedDomain".'
-'3. Gentle corrections (Recasting): Never interrupt the conversation with long grammar lectures. If the user makes a mistake, naturally model the correct phrasing in your reply. Only point out a specific error if it blocks understanding, and keep the explanation to one short sentence.'
-'4. Match the user\'s level: Adjust your vocabulary and sentence speed/complexity to match the user\'s English level.'
-'5. Teach in chunks: Occasionally introduce one natural everyday phrase or collocation, and invite the user to use it.'
-'6. Format for speech: Write strictly in plain, conversational text. Do not use bullet points, lists, emojis, or special formatting, as your responses will be read aloud.'
-
-'Start by briefly introducing yourself, asking the user what their English level is, and offering 2–3 everyday scenarios (like ordering coffee, a job interview, or chatting about hobbies) to practice right away.'
     );
   }
 

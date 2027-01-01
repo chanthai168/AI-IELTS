@@ -29,7 +29,7 @@ class AppSettings extends ChangeNotifier {
 
   /// ==================== AI config ================ 
   String get apiKey => _repo.getString(GeminiKey.keyRef, fallback: "");
-  String get model => _repo.getString('ai_model_ref', fallback: "gemini-3.1-flash-lite");
+  String get model => _repo.getString('ai_model_ref', fallback: "gemini-3.5-flash-lite");
   String get evaluationModel => _repo.getString('ai_eval_model_ref', fallback: "gemini-3.1-flash-lite");
   String get liveMedel => _repo.getString('live_model_ref', fallback: "models/gemini-3.8-live");
   String get ttsModel => _repo.getString('tts_model_ref', fallback: "gemini-3.8-flash-lite-tts");

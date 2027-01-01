@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:myfirstapp/app/router/transitions.dart';
-import 'package:myfirstapp/feature/casual_chat/service/casual_evaluation_service.dart';
-import 'package:myfirstapp/feature/casual_chat/service/casual_live_audio_service.dart';
-import 'package:myfirstapp/feature/casual_chat/view/learn_speaking_chart_screen.dart';
-import 'package:myfirstapp/feature/casual_chat/viewmodel/learn_speaking_chat_view_model.dart';
+import 'package:myfirstapp/feature/speech_to_speech/service/casual_evaluation_service.dart';
+import 'package:myfirstapp/feature/speech_to_speech/service/casual_live_audio_service.dart';
+import 'package:myfirstapp/feature/speech_to_speech/view/learn_speaking_chart_screen.dart';
+import 'package:myfirstapp/feature/speech_to_speech/viewmodel/learn_speaking_chat_view_model.dart';
 import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:provider/provider.dart';
 

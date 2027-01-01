@@ -54,6 +54,8 @@ class ListeningViewModel extends ChangeNotifier {
   QuizEvaluation? _evaluation;
   QuizEvaluation? get evaluation => _evaluation;
 
+  bool _isDisposed = false;
+
   bool get allQuestionsAnswered =>
       _questions.isNotEmpty && _selectedOptions.length == _questions.length;
 
@@ -69,13 +71,19 @@ class ListeningViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _content = await contentService.generateContent(
+      await for (final content in contentService.streamReadingContent(
         domain: domain,
         level: level,
-      );
+      )) {
+        if (_isDisposed) return;
+        _content = content;
+        notifyListeners();
+      }
+      if (_isDisposed) return;
       _stage = ListeningStage.readingPassage;
       notifyListeners();
     } catch (e) {
+      if (_isDisposed) return;
       _errorMessage = e.toString();
       _stage = ListeningStage.error;
       notifyListeners();
@@ -85,7 +93,9 @@ class ListeningViewModel extends ChangeNotifier {
   /// Step 2: Feed content -> AI generates 4 MCQs
   Future<void> proceedToQuiz() async {
     final currentContent = _content;
-    if (currentContent == null) return;
+    if (currentContent == null || _stage != ListeningStage.readingPassage) {
+      return;
+    }
 
     _stage = ListeningStage.generatingQuiz;
     _errorMessage = null;
@@ -144,5 +154,11 @@ class ListeningViewModel extends ChangeNotifier {
       _stage = ListeningStage.error;
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 }

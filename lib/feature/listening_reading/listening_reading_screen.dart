@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:myfirstapp/common/widget/mode_chip.dart';
 import 'package:myfirstapp/data/model/lesson.dart';
 import 'package:myfirstapp/feature/listening_reading/model/reading_models.dart';
 
@@ -61,28 +62,34 @@ class _ListeningScreenState extends State<ListeningScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<PracticeMode>(
-                  segments: const [
-                    ButtonSegment(
-                      value: PracticeMode.listening,
-                      icon: Icon(Icons.headphones_outlined),
-                      label: Text('Listening'),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                padding: const EdgeInsets.all(4),
+                child: Row(
+                  children: [
+                    ModeChip(
+                      selected: _mode == PracticeMode.listening,
+                      icon: Icons.headphones_rounded,
+                      label: 'Listening',
+                      onTap: () => setState(() => _mode = PracticeMode.listening),
                     ),
-                    ButtonSegment(
-                      value: PracticeMode.reading,
-                      icon: Icon(Icons.menu_book_outlined),
-                      label: Text('Reading'),
+                    ModeChip(
+                      selected: _mode == PracticeMode.reading,
+                      icon: Icons.menu_book_rounded,
+                      label: 'Reading',
+                      onTap: () => setState(() => _mode = PracticeMode.reading),
                     ),
                   ],
-                  selected: {_mode},
-                  onSelectionChanged: (s) => setState(() => _mode = s.first),
                 ),
               ),
             ),
+            
             if (_mode == PracticeMode.listening)
               _TaskCountPicker(
                 options: _taskOptions,
@@ -167,9 +174,17 @@ class _TaskCountPicker extends StatelessWidget {
             children: [
               for (final n in options)
                 ChoiceChip(
+                  selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                  backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+                  side: BorderSide.none,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20.0), // Change this value as needed
+                  ),
+
                   label: Text('$n tasks'),
                   selected: n == value,
                   onSelected: (_) => onChanged(n),
+
                 ),
             ],
           ),
@@ -208,10 +223,16 @@ class _LessonCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
+      
       clipBehavior: Clip.antiAlias, // ripples honour the rounded corners
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.2), 
+          width: 1,
+        ),
       ),
+      
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -223,12 +244,16 @@ class _LessonCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
+                  color: colorScheme.primaryContainer.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: colorScheme.primary.withValues(alpha: 0.4), 
+                      width: 1.0,                 
+                    ),
                 ),
                 child: Icon(
                   leadingIcon,
-                  color: colorScheme.onPrimaryContainer,
+                  color: colorScheme.primary,
                 ),
               ),
               const SizedBox(width: 16),

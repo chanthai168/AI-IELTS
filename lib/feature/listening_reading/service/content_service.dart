@@ -30,13 +30,89 @@ class ListeningContentService {
     return switch (mode) {
       PracticeMode.reading => _generateReading(domain: domain, level: level),
       PracticeMode.listening => _generateListening(
-          domain: domain,
-          level: level,
-          taskNumber: taskNumber,
-          totalTasks: totalTasks,
-          previousTitles: previousTitles,
-        ),
+        domain: domain,
+        level: level,
+        taskNumber: taskNumber,
+        totalTasks: totalTasks,
+        previousTitles: previousTitles,
+      ),
     };
+  }
+
+  Stream<ListeningContent> streamReadingContent({
+    required String domain,
+    required String level,
+  }) async* {
+    const systemPrompt = '''
+You are an English reading passage creator.
+Generate a natural, coherent passage tailored to the requested domain and proficiency level.
+Return ONLY plain text in exactly this format:
+Title: Short engaging title
+1. First complete sentence.
+2. Second complete sentence.
+Continue through 10 numbered sentences.
+Rules:
+- Output exactly 10 numbered sentences, each on its own line.
+- Do not use JSON, markdown, code fences, or blank lines.
+''';
+
+    final output = StringBuffer();
+    await for (final chunk in _client.generateTextStream(
+      systemInstruction: systemPrompt,
+      userPrompt:
+          'Domain: $domain\nProficiency Level: $level\nGenerate the passage.',
+      temperature: 0.8,
+    )) {
+      output.write(chunk);
+      yield _readingContentFromText(
+        output.toString(),
+        domain: domain,
+        level: level,
+      );
+    }
+
+    final completeText = output.toString().trim();
+    if (completeText.isEmpty) {
+      throw StateError('Gemini returned an empty reading passage.');
+    }
+    yield _readingContentFromText(completeText, domain: domain, level: level);
+  }
+
+  ListeningContent _readingContentFromText(
+    String text, {
+    required String domain,
+    required String level,
+  }) {
+    final outputLines = text
+        .replaceAll('\r\n', '\n')
+        .replaceAll(RegExp(r'```(?:text)?', caseSensitive: false), '')
+        .split('\n')
+        .where((line) => line.trim().isNotEmpty)
+        .toList();
+    if (outputLines.isEmpty) {
+      return ListeningContent(
+        title: '$domain Reading Passage',
+        domain: domain,
+        level: level,
+        lines: const [],
+      );
+    }
+
+    final title = outputLines.first
+        .replaceFirst(RegExp(r'^\s*title\s*:\s*', caseSensitive: false), '')
+        .trim();
+    final lines = outputLines
+        .skip(1)
+        .map((line) => line.replaceFirst(RegExp(r'^\s*\d+[.)]\s*'), '').trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+
+    return ListeningContent(
+      title: title.isEmpty ? '$domain Reading Passage' : title,
+      domain: domain,
+      level: level,
+      lines: lines,
+    );
   }
 
   // ---------------------------------------------------------------- reading
@@ -47,6 +123,7 @@ class ListeningContentService {
   }) async {
     const systemPrompt = '''
 You are an English listening content creator.
+Try your best to give random content.
 Generate a natural, coherent spoken passage or monologue tailored to the requested domain and CEFR/proficiency level.
 Return ONLY valid JSON with this exact schema:
 {
@@ -63,7 +140,8 @@ Rules:
 
     final json = await _client.generateJson(
       systemInstruction: systemPrompt,
-      userPrompt: 'Domain: $domain\nProficiency Level: $level\nGenerate 10 lines.',
+      userPrompt:
+          'Domain: $domain\nProficiency Level: $level\nGenerate 10 lines.',
       temperature: 0.8,
     );
 
@@ -91,16 +169,19 @@ Rules:
         systemInstruction: systemPrompt,
         userPrompt: lastProblem == null
             ? 'Domain: $domain\nProficiency Level: $level\n'
-                'Write the passage for task $taskNumber of $totalTasks.'
+                  'Write the passage for task $taskNumber of $totalTasks.'
             : 'Domain: $domain\nProficiency Level: $level\n'
-                'Write the passage for task $taskNumber of $totalTasks.\n'
-                'Your previous attempt was rejected: $lastProblem '
-                'Try again and stay strictly between $minWords and $maxWords words.',
-        temperature: 0.8,
+                  'Write the passage for task $taskNumber of $totalTasks.\n'
+                  'Your previous attempt was rejected: $lastProblem '
+                  'Try again and stay strictly between $minWords and $maxWords words.',
+        temperature: 1.0,
       );
 
-      final content =
-          ListeningContent.fromJson(json, domain: domain, level: level);
+      final content = ListeningContent.fromJson(
+        json,
+        domain: domain,
+        level: level,
+      );
       final words = content.wordCount;
 
       if (words >= minWords && words <= maxWords) return content;
@@ -120,7 +201,7 @@ Rules:
     final avoid = previousTitles.isEmpty
         ? ''
         : '- Earlier tasks in this session were: ${previousTitles.map((t) => '"$t"').join(', ')}. '
-            'Choose a clearly different situation, speaker and vocabulary.\n';
+              'Choose a clearly different situation, speaker and vocabulary.\n';
 
     return '''
 You write short English listening-practice scripts for a text-to-speech voice.

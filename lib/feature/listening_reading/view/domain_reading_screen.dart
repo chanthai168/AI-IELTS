@@ -30,28 +30,31 @@ class DomainListeningScreen extends StatelessWidget {
           IconButton(
             tooltip: 'New Passage',
             icon: const Icon(Icons.refresh),
-            onPressed: vm.startSession,
+            onPressed: vm.stage == ListeningStage.loadingContent
+                ? null
+                : vm.startSession,
           ),
         ],
       ),
       body: SafeArea(
         child: switch (vm.stage) {
-          ListeningStage.loadingContent => const _LoadingView(
-              message: 'Generating 10-line passage...',
-            ),
+          ListeningStage.loadingContent =>
+            vm.content == null
+                ? const _LoadingView(message: 'Generating 10-line passage...')
+                : _PassageView(vm: vm, isStreaming: true),
           ListeningStage.readingPassage => _PassageView(vm: vm),
           ListeningStage.generatingQuiz => const _LoadingView(
-              message: 'Creating 4 comprehension questions...',
-            ),
+            message: 'Creating 4 comprehension questions...',
+          ),
           ListeningStage.takingQuiz => _QuizView(vm: vm),
           ListeningStage.evaluating => const _LoadingView(
-              message: 'Evaluating your answers...',
-            ),
+            message: 'Evaluating your answers...',
+          ),
           ListeningStage.completed => _EvaluationView(vm: vm),
           ListeningStage.error => _ErrorView(
-              message: vm.errorMessage ?? 'Something went wrong.',
-              onRetry: vm.startSession,
-            ),
+            message: vm.errorMessage ?? 'Something went wrong.',
+            onRetry: vm.startSession,
+          ),
         },
       ),
     );
@@ -90,8 +93,11 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline,
-                size: 48, color: Theme.of(context).colorScheme.error),
+            Icon(
+              Icons.error_outline,
+              size: 48,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
@@ -109,7 +115,9 @@ class _ErrorView extends StatelessWidget {
 
 class _PassageView extends StatelessWidget {
   final ListeningViewModel vm;
-  const _PassageView({required this.vm});
+  final bool isStreaming;
+
+  const _PassageView({required this.vm, this.isStreaming = false});
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +138,8 @@ class _PassageView extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '${content.level} • ${content.lines.length} lines',
+                '${content.level} • ${content.lines.length} lines'
+                '${isStreaming ? ' · generating' : ''}',
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -146,31 +155,30 @@ class _PassageView extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: List.generate(content.lines.length, (i) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${i + 1}. ',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                content.lines[i],
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  height: 1.5,
+                    children: [
+                      if (isStreaming) ...[
+                        const LinearProgressIndicator(),
+                        const SizedBox(height: 12),
+                      ],
+                      ...List.generate(content.lines.length, (i) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  content.lines[i],
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ),
               ),
@@ -183,9 +191,15 @@ class _PassageView extends StatelessWidget {
             width: double.infinity,
             height: 52,
             child: FilledButton.icon(
-              onPressed: vm.proceedToQuiz,
-              icon: const Icon(Icons.quiz_outlined),
-              label: const Text('Start Comprehension Quiz'),
+              onPressed: isStreaming ? null : vm.proceedToQuiz,
+              icon: Icon(
+                isStreaming ? Icons.hourglass_top : Icons.quiz_outlined,
+              ),
+              label: Text(
+                isStreaming
+                    ? 'Generating Passage...'
+                    : 'Start Comprehension Quiz',
+              ),
             ),
           ),
         ),

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
-import 'package:myfirstapp/feature/casual_chat/model/casual_chat_models.dart';
+import 'package:myfirstapp/feature/speech_to_speech/model/casual_chat_models.dart';
 
 class CasualEvaluationService {
   final String apiKey;
