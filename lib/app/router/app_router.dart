@@ -7,6 +7,7 @@ import 'package:myfirstapp/feature/onboarding/onboarding_setting_service.dart';
 import 'package:myfirstapp/feature/setting/view/setting_screen.dart';
 import 'package:myfirstapp/app/router/animated_branch_container.dart';
 import 'package:myfirstapp/app/router/listening_route.dart';
+import 'package:myfirstapp/app/router/new_phrase_route.dart';
 import 'package:myfirstapp/app/router/shadowing_route.dart';
 import 'package:myfirstapp/app/router/transitions.dart';
 import 'package:myfirstapp/feature/home/home.dart';
@@ -19,7 +20,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 GoRouter createRouter(OnboardingSettings onboarding) => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/',
-  refreshListenable: onboarding, 
+  refreshListenable: onboarding,
   redirect: (context, state) {
     final isOnboarding = state.matchedLocation == '/onboarding';
     if (!onboarding.onboarded && !isOnboarding) return '/onboarding';
@@ -36,13 +37,12 @@ GoRouter createRouter(OnboardingSettings onboarding) => GoRouter(
 
     // 2. Main app with bottom navigation
     StatefulShellRoute(
-
-      // Bottom Navigation 
+      // Bottom Navigation
       builder: (context, state, navigationShell) {
         return ScaffoldWithNavBar(navigationShell: navigationShell);
       },
 
-      // Decide which screen to render frame by frame, which to freeze  
+      // Decide which screen to render frame by frame, which to freeze
       navigatorContainerBuilder: (context, navigationShell, children) {
         return AnimatedBranchContainer(
           currentIndex: navigationShell.currentIndex,
@@ -50,7 +50,7 @@ GoRouter createRouter(OnboardingSettings onboarding) => GoRouter(
         );
       },
 
-      // Each screen 
+      // Each screen
       branches: [
         // Tab 0: Home
         StatefulShellBranch(
@@ -102,9 +102,10 @@ GoRouter createRouter(OnboardingSettings onboarding) => GoRouter(
     ),
 
     shadowingRoute(),
+    ...newPhraseRoutes(),
     listeningSessionRoute(),
     readingSessionRoute(),
     casualChatRoute(),
     learnSpeakingRoute(),
-  ]
+  ],
 );

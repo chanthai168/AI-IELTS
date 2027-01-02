@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myfirstapp/feature/onboarding/onboarding_setting_service.dart';
+import 'package:myfirstapp/feature/setting/view/widget/cartesia_voice_settings.dart';
 import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:provider/provider.dart';
 
@@ -50,6 +51,9 @@ class SettingsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _selectLanguage(context),
           ),
+
+          const Divider(),
+          const CartesiaVoiceSettings(),
 
           const Divider(),
           const _SectionHeader('Onboarding'),

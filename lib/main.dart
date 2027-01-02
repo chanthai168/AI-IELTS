@@ -5,6 +5,7 @@ import 'package:myfirstapp/app/theme.dart';
 import 'package:myfirstapp/common/storage/repository/shared_pre_repository.dart';
 import 'package:myfirstapp/common/storage/shared_preference_service.dart';
 import 'package:myfirstapp/feature/onboarding/onboarding_setting_service.dart';
+import 'package:myfirstapp/feature/new_phrase/storage/phrase_learning_database.dart';
 import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,11 +19,13 @@ void main() async {
 
   final appSettings = AppSettings(prefsRepo);
   final onboarding = OnboardingSettings(prefsRepo);
+  final phraseLearningDatabase = PhraseLearningDatabase();
 
   runApp(
     MultiProvider(
       providers: [
         Provider.value(value: prefsRepo),
+        Provider.value(value: phraseLearningDatabase),
         ChangeNotifierProvider<AppSettings>.value(value: appSettings),
         ChangeNotifierProvider<OnboardingSettings>.value(value: onboarding),
       ],

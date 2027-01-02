@@ -9,6 +9,8 @@ listening, reading, and pronunciation activities.
   receive transcription and batch feedback.
 - **Listening & Reading** — practice comprehension with listening exercises
   and reading passages.
+- **New Phrase** — learn level-specific vocabulary, phrasal verbs, and idioms
+  with examples and text-to-speech.
 - **Learn Speaking** — work through structured speaking practice.
 - **Speaking Test** — practice conversational speaking with AI feedback.
 
@@ -16,6 +18,7 @@ listening, reading, and pronunciation activities.
 
 - Flutter SDK with Dart 3.14 or newer
 - A Gemini API key
+- A Cartesia API key and voice ID (optional, for New Phrase audio)
 - Internet access for Gemini-powered features
 
 ## Getting started
@@ -35,6 +38,24 @@ and never commit API keys to the repository.
 
 Gemini features require a valid key and may be subject to Google API quotas and
 rate limits.
+
+For **New Phrase**, open Settings to save a Cartesia API key and add one or more
+named voice profiles using Cartesia voice IDs. Phrase progress is stored in a
+local Drift/SQLite database. The API keys and voice profiles are saved in
+SharedPreferences on this device and are not encrypted; protect access to the
+device and do not commit keys to the repository.
+
+## Flutter web development
+
+Drift's web SQLite runtime uses `web/sqlite3.wasm` and `web/drift_worker.js`.
+These assets are pinned to the Drift version in `pubspec.lock`; when upgrading
+Drift, replace them with the matching files from that Drift release. Run the
+web app from a stable origin so browser IndexedDB persistence remains available
+between runs:
+
+```shell
+flutter run -d chrome --web-port 8080
+```
 
 ## Project layout
 

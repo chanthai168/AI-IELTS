@@ -37,7 +37,7 @@ class HomeScreen extends StatelessWidget {
                 subtitle: 'Learn and practice new word, phrase, idiom.',
                 icon: Icons.wordpress,
                 color: const Color.fromARGB(255, 190, 237, 0), // Emerald
-                route: '/shadowing',
+                route: '/new-phrase',
               ),
               ModeActionCard(
                 title: 'Listening & Reading',
