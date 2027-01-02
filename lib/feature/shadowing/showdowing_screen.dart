@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:myfirstapp/common/widget/lesson_card.dart';
+import 'package:myfirstapp/common/widget/turn_slide_card.dart';
 import 'package:myfirstapp/data/model/lesson.dart';
 
 class ShadowingScreen extends StatefulWidget {
@@ -30,38 +31,10 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
   int _turn = _initialTurnCount;
 
-  void _handleIncreaseTurn() {
+  void _handleTurnChanged(int value) {
     setState(() {
-      if (_turn < _maximumTurnCount) {
-        _turn = _turn + 1;
-      } else {
-        _showTurnBoundaryMessage('Maximum turn limit is $_maximumTurnCount turns.');
-      }
+      _turn = value.clamp(_minimumTurnCount, _maximumTurnCount);
     });
-  }
-
-  void _handleDecreaseTurn() {
-    setState(() {
-      if (_turn > _minimumTurnCount) {
-        _turn = _turn - 1;
-      } else {
-        _showTurnBoundaryMessage('Minimum turn limit is $_minimumTurnCount turn.');
-      }
-    });
-  }
-
-  void _showTurnBoundaryMessage(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) {
-      return;
-    }
-    messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 1),
-      ),
-    );
   }
 
   List<Lesson> _buildLessons() {
@@ -103,10 +76,17 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _TurnSelectorBar(
-              turn: turn,
-              onIncreaseTurn: _handleIncreaseTurn,
-              onDecreaseTurn: _handleDecreaseTurn,
+            Padding(
+              padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
+              child: TurnsSliderCard(
+                title: 'Number of turns before evaluation.',
+                value: turn,
+                min: _minimumTurnCount,
+                max: _maximumTurnCount,
+                valueLabelBuilder: (v) => '$v ${v == 1 ? "Turn" : "Turns"}',
+                sliderLabelBuilder: (v) => '$v ${v == 1 ? "turn" : "turns"}',
+                onChanged: _handleTurnChanged,
+              ),
             ),
             Expanded(
               child: ListView.separated(
@@ -117,7 +97,8 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                   final lesson = lessons[index];
                   return LessonCard(
                     lesson: lesson,
-                    leadingIcon: _lessonIcons[lesson.title] ?? Icons.school_outlined,
+                    leadingIcon:
+                        _lessonIcons[lesson.title] ?? Icons.school_outlined,
                     onTap: () => _openLesson(context, lesson, turn),
                   );
                 },
@@ -138,7 +119,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       return;
     }
     final uri = Uri(
-      path: "/shadowing/practice",
+      path: '/shadowing/practice',
       queryParameters: {
         'domain': domain,
         'level': lesson.level,
@@ -146,144 +127,5 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       },
     );
     context.push(uri.toString());
-  }
-}
-
-class _TurnSelectorBar extends StatelessWidget {
-  const _TurnSelectorBar({
-    required this.turn,
-    required this.onIncreaseTurn,
-    required this.onDecreaseTurn,
-    this.minTurn = 1,
-    this.maxTurn,
-  });
-
-  final int turn;
-  final VoidCallback onIncreaseTurn;
-  final VoidCallback onDecreaseTurn;
-  final int minTurn;
-  final int? maxTurn;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    final canDecrease = turn > minTurn;
-    final canIncrease = maxTurn == null || turn < maxTurn!;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.2),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _StepperButton(
-                icon: Icons.remove_rounded,
-                tooltip: 'Decrease turns',
-                enabled: canDecrease,
-                onTap: canDecrease ? onDecreaseTurn : null,
-              ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 92),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '$turn',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.onSurface,
-                          height: 1.1,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      Text(
-                        turn == 1 ? 'TURN' : 'TURNS',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              _StepperButton(
-                icon: Icons.add_rounded,
-                tooltip: 'Increase turns',
-                enabled: canIncrease,
-                onTap: canIncrease ? onIncreaseTurn : null,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StepperButton extends StatelessWidget {
-  const _StepperButton({
-    required this.icon,
-    required this.tooltip,
-    required this.enabled,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final bool enabled;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: enabled
-            ? colorScheme.primary.withValues(alpha: 0.12)
-            : colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(
-              icon,
-              size: 20,
-              color: enabled
-                  ? colorScheme.primary
-                  : colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

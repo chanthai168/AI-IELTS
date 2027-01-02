@@ -76,6 +76,9 @@ class DomainShadowingScreen extends StatelessWidget {
                       sentence: vm.currentTargetSentence,
                       turnIndex: vm.storedTurnCount + 1,
                       canFetch: vm.canFetchPrompt,
+                      canReplayAudio: vm.canReplayAudio,
+                      onReplayAudio: () =>
+                          context.read<VoiceViewModel>().replayAudio(),
                       onNext: () =>
                           context.read<VoiceViewModel>().loadNextSentence(),
                       onStageSelected: (stage) => context
@@ -236,6 +239,8 @@ class _TeleprompterCard extends StatefulWidget {
     required this.sentence,
     required this.turnIndex,
     required this.canFetch,
+    required this.canReplayAudio,
+    required this.onReplayAudio,
     required this.onNext,
     required this.onStageSelected,
   });
@@ -244,6 +249,8 @@ class _TeleprompterCard extends StatefulWidget {
   final String? sentence;
   final int turnIndex;
   final bool canFetch;
+  final bool canReplayAudio;
+  final VoidCallback onReplayAudio;
   final VoidCallback onNext;
   final void Function(String stageHint) onStageSelected;
 
@@ -327,7 +334,7 @@ class _TeleprompterCardState extends State<_TeleprompterCard> {
                           size: 14, color: colors.primary),
                       const SizedBox(width: 6),
                       Text(
-                        hasSentence ? 'LINE #$widget.turnIndex' : 'READY TO START',
+                        hasSentence ? 'LINE #${widget.turnIndex}' : 'READY TO START',
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: colors.primary,
@@ -415,8 +422,20 @@ class _TeleprompterCardState extends State<_TeleprompterCard> {
                           ),
               ),
             ),
-                        
-            
+
+            if (hasSentence) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed:
+                      widget.canReplayAudio ? widget.onReplayAudio : null,
+                  icon: const Icon(Icons.replay_rounded, size: 18),
+                  label: const Text('Replay audio'),
+                ),
+              ),
+            ],
+
             const SizedBox(height: 18),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,

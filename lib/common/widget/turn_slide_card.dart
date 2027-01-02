@@ -48,7 +48,7 @@ class TurnsSliderCard extends StatelessWidget {
 
     return Card(
       elevation: 0,
-      color: theme.colorScheme.surfaceContainerLow,
+      color: Colors.amber.withValues(alpha: 0.1),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -72,7 +72,7 @@ class TurnsSliderCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer
+                    color: theme.colorScheme.primary
                         .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -87,6 +87,8 @@ class TurnsSliderCard extends StatelessWidget {
               ],
             ),
             Slider(
+              thumbColor: Colors.red,
+              activeColor: Colors.amber,
               value: value.toDouble(),
               min: min.toDouble(),
               max: max.toDouble(),

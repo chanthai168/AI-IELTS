@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:myfirstapp/feature/setting/viewmodel/settting_viewmodel.dart';
@@ -45,6 +46,7 @@ class VoiceViewModel extends ChangeNotifier {
   String? _lastTranscript;
   BatchEvaluationResult? _latestEvaluation;
   String? _errorMessage;
+  Uint8List? _cachedAudioBytes;
   bool _isDisposed = false;
 
   // --- State Getters ---
@@ -75,6 +77,8 @@ class VoiceViewModel extends ChangeNotifier {
           isRecording);
   bool get canEvaluateNow =>
       !isBusy && !isRecording && _sessionService.turns.isNotEmpty;
+  bool get canReplayAudio =>
+      _cachedAudioBytes != null && !isBusy && !isRecording;
 
   /// Step 1: Ask the AI speaker for the next 1–2 repeatable sentences
   /// and register it in [ShadowingSessionService] as the active target.
@@ -95,6 +99,7 @@ class VoiceViewModel extends ChangeNotifier {
       }
 
       _currentTargetSentence = clean;
+      _cachedAudioBytes = null;
 
       await speakMessage(clean);
       _sessionService.setCurrentTarget(clean);
@@ -134,6 +139,31 @@ class VoiceViewModel extends ChangeNotifier {
         characterId: 'Sulafat',
         tone: 'warm, clear, and conversational',
       );
+      _cachedAudioBytes = audioBytes;
+      await _player.playBytes(audioBytes, extension: 'wav');
+    } catch (error, stackTrace) {
+      _errorMessage = error.toString();
+      debugPrint('Voice playback failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _set(VoiceStatus.idle, 'Audio playback failed: $error');
+    } finally {
+      if (_errorMessage == null) {
+        _set(previousStatus, previousMessage);
+      }
+    }
+  }
+
+  Future<void> replayAudio() async {
+    if (!canReplayAudio) return;
+    final audioBytes = _cachedAudioBytes;
+    if (audioBytes == null) return;
+
+    final previousStatus = _status;
+    final previousMessage = _message;
+    _errorMessage = null;
+    _set(VoiceStatus.speaking, 'Replaying the line...');
+
+    try {
       await _player.playBytes(audioBytes, extension: 'wav');
     } catch (error, stackTrace) {
       _errorMessage = error.toString();
@@ -264,6 +294,7 @@ class VoiceViewModel extends ChangeNotifier {
     _speakerService.resetSession();
     _sessionService.clearTurns();
     _currentTargetSentence = null;
+    _cachedAudioBytes = null;
     _lastTranscript = null;
     _latestEvaluation = null;
     _errorMessage = null;
