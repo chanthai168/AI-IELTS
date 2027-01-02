@@ -1,7 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myfirstapp/common/widget/mode_chip.dart';
+import 'package:myfirstapp/common/widget/turn_slide_card.dart';
 import 'package:myfirstapp/feature/speech_to_speech/model/casual_chat_models.dart';
+import 'package:myfirstapp/feature/speech_to_speech/view/common/error_view.dart';
+import 'package:myfirstapp/feature/speech_to_speech/view/common/loading_view.dart';
+import 'package:myfirstapp/feature/speech_to_speech/view/common/score_row.dart';
 import 'package:myfirstapp/feature/speech_to_speech/viewmodel/casual_chat_view_model.dart';
 import 'package:myfirstapp/feature/speech_to_speech/viewmodel/learn_speaking_chat_view_model.dart';
 import 'package:provider/provider.dart';
@@ -41,15 +45,15 @@ class LearnPeakingScreen extends StatelessWidget {
       body: SafeArea(
         child: switch (vm.stage) {
           CasualChatStage.configuring => _SetupView(vm: vm),
-          CasualChatStage.connecting => const _LoadingView(
+          CasualChatStage.connecting => const LoadingView(
             message: 'Connecting to Gemini Live...',
           ),
           CasualChatStage.conversing => _ConversingView(vm: vm),
-          CasualChatStage.evaluating => const _LoadingView(
+          CasualChatStage.evaluating => const LoadingView(
             message: 'Analyzing your voice fluency & grammar...',
           ),
           CasualChatStage.completed => _FluencyReportView(vm: vm),
-          CasualChatStage.error => _ErrorView(
+          CasualChatStage.error => ErrorView(
             message: vm.errorMessage ?? 'Something went wrong.',
             onRetry: vm.canRetryEvaluation
                 ? vm.retryEvaluation
@@ -130,56 +134,15 @@ class _SetupView extends StatelessWidget {
               const SizedBox(height: 16),
 
               // 2. Turn Count Slider
-              Card(
-                elevation: 0,
-                color: theme.colorScheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Turns Before Evaluation',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              '${vm.targetTurns} Turns',
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: theme.colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Slider(
-                        value: vm.targetTurns.toDouble(),
-                        min: 2,
-                        max: 8,
-                        divisions: 6,
-                        label: '${vm.targetTurns} turns',
-                        onChanged: (v) => vm.setTargetTurns(v.round()),
-                      ),
-                    ],
-                  ),
-                ),
+              TurnsSliderCard(
+                title: 'Turns Before Evaluation',
+                value: vm.targetTurns,
+                min: 2,
+                max: 8,
+                unitLabel: 'Turns',
+                onChanged: vm.setTargetTurns,
               ),
+              
               const SizedBox(height: 16),
 
               // 3. IELTS Topic / Domain Selection
@@ -485,19 +448,19 @@ class _FluencyReportView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _ScoreRow(
+                ScoreRow(
                   label: 'Fluency & Coherence',
                   score: eval.fluencyAndCoherenceScore,
                 ),
-                _ScoreRow(
+                ScoreRow(
                   label: 'Pronunciation & Intonation',
                   score: eval.pronunciationScore,
                 ),
-                _ScoreRow(
+                ScoreRow(
                   label: 'Lexical Resource (Vocabulary)',
                   score: eval.lexicalResourceScore,
                 ),
-                _ScoreRow(
+                ScoreRow(
                   label: 'Grammatical Range & Accuracy',
                   score: eval.grammaticalRangeScore,
                 ),
@@ -585,100 +548,6 @@ class _FluencyReportView extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ScoreRow extends StatelessWidget {
-  final String label;
-  final int score;
-  const _ScoreRow({required this.label, required this.score});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(label, style: theme.textTheme.bodyMedium),
-              Text(
-                '$score%',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          LinearProgressIndicator(
-            value: score / 100.0,
-            borderRadius: BorderRadius.circular(6),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LoadingView extends StatelessWidget {
-  final String message;
-  const _LoadingView({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(),
-          const SizedBox(height: 16),
-          Text(message, style: Theme.of(context).textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-  final String retryLabel;
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-    required this.retryLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 48,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: Text(retryLabel),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

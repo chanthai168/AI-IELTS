@@ -4,7 +4,7 @@ import 'package:myfirstapp/app/router/casual_chart_route.dart';
 import 'package:myfirstapp/app/router/learn_speaking_route.dart';
 import 'package:myfirstapp/feature/onboarding/onboarding_screen.dart';
 import 'package:myfirstapp/feature/onboarding/onboarding_setting_service.dart';
-import 'package:myfirstapp/feature/setting/view/onboarding_screen.dart';
+import 'package:myfirstapp/feature/setting/view/setting_screen.dart';
 import 'package:myfirstapp/app/router/animated_branch_container.dart';
 import 'package:myfirstapp/app/router/listening_route.dart';
 import 'package:myfirstapp/app/router/shadowing_route.dart';

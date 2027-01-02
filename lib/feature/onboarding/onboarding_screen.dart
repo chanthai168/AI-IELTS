@@ -140,15 +140,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 // Get Started button
                 SizedBox(
                   width: double.infinity,
-                  height: 52,
+                  height: 60,
                   child: ElevatedButton(
                     onPressed: _isSaving ? null : _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue.shade600,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(30),
                       ),
                     ),
                     child: _isSaving

@@ -66,7 +66,9 @@ class SettingsScreen extends StatelessWidget {
             child: FilledButton.tonalIcon(
               onPressed: () => _restartOnboarding(context),
               icon: const Icon(Icons.refresh),
-              label: const Text('Re-run onboarding'),
+              label: const Text('Re-run onboarding', style: TextStyle(
+                fontSize: 16,
+              ),),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(60),
               ),

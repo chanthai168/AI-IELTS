@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:myfirstapp/common/widget/lesson_card.dart';
 import 'package:myfirstapp/data/model/lesson.dart';
 
 class ShadowingScreen extends StatefulWidget {
@@ -114,7 +115,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final lesson = lessons[index];
-                  return _LessonCard(
+                  return LessonCard(
                     lesson: lesson,
                     leadingIcon: _lessonIcons[lesson.title] ?? Icons.school_outlined,
                     onTap: () => _openLesson(context, lesson, turn),
@@ -282,183 +283,6 @@ class _StepperButton extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Material 3 card with subtle border, top meta row, and circular chevron affordance.
-/// Kept private so `_ShadowingScreenState` owns its presentation.
-class _LessonCard extends StatelessWidget {
-  const _LessonCard({
-    required this.lesson,
-    required this.leadingIcon,
-    this.accentColor,
-    this.onTap,
-  });
-
-  final Lesson lesson;
-  final IconData leadingIcon;
-  final Color? accentColor;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final accent = accentColor ?? colorScheme.primary;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias, // ripples honour the rounded corners
-        child: InkWell(
-          onTap: onTap,
-          splashColor: accent.withValues(alpha: 0.12),
-          highlightColor: accent.withValues(alpha: 0.06),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                // Leading icon badge with soft tinted background
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        accent.withValues(alpha: 0.18),
-                        accent.withValues(alpha: 0.08),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: accent.withValues(alpha: 0.15),
-                    ),
-                  ),
-                  child: Icon(
-                    leadingIcon,
-                    color: accent,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 16),
-
-                // Meta row (number + level) and title
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            lesson.number.toUpperCase(),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          _LevelChip(level: lesson.level),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        lesson.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-
-                // Circular chevron affordance
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.6),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.chevron_right_rounded,
-                    color: colorScheme.onSurfaceVariant,
-                    size: 20,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LevelChip extends StatelessWidget {
-  const _LevelChip({required this.level});
-
-  final String level;
-
-  Color _chipColor(BuildContext context) {
-    final normalized = level.toLowerCase();
-    if (normalized.contains('a1') || normalized.contains('a2') || normalized.contains('beginner')) {
-      return const Color(0xFF10B981); // Emerald
-    }
-    if (normalized.contains('b1') || normalized.contains('b2') || normalized.contains('intermediate')) {
-      return const Color.fromARGB(255, 1, 145, 21); // Amber
-    }
-    if (normalized.contains('c1') || normalized.contains('c2') || normalized.contains('advanced')) {
-      return const Color(0xFFEF4444); // Coral Red
-    }
-    return Theme.of(context).colorScheme.primary;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _chipColor(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        level,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: 10.5,
-              letterSpacing: 0.3,
-            ),
       ),
     );
   }

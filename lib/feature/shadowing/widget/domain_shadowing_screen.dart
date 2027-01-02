@@ -587,7 +587,7 @@ class _EvaluationScorecard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.outlineVariant),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.2)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -639,7 +639,9 @@ class _EvaluationScorecard extends StatelessWidget {
               ),
             ],
           ),
-          const Divider(height: 24),
+          
+          Divider(height: 24,color: colors.outlineVariant.withValues(alpha: 0.2)),
+          
           ...evaluation.results.map((item) {
             final itemColor = _scoreColor(item.score.toDouble(), colors);
             return Container(
@@ -738,44 +740,22 @@ class _RecordingStudioDock extends StatelessWidget {
         ),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  isRecording ? 'ON AIR' : 'VOICE CAPTURE',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.9,
-                    color: isRecording ? colors.error : colors.primary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  helperLabel,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
           const SizedBox(width: 12),
           GestureDetector(
             onTap: canRecord ? onToggleRecord : null,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
-              width: isRecording ? 116 : 64,
-              height: 64,
+              width: isRecording ? 116 : 70,
+              height: 70,
               decoration: BoxDecoration(
                 color: !canRecord
                     ? colors.surfaceContainerHighest
                     : isRecording
                         ? colors.error
                         : colors.primary,
-                borderRadius: BorderRadius.circular(32),
+                borderRadius: BorderRadius.circular(40),
                 boxShadow: canRecord
                     ? [
                         BoxShadow(

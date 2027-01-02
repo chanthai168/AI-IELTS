@@ -25,21 +25,18 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 16,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  'Choose a practice mode',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
               ModeActionCard(
                 title: 'Shadowing',
                 subtitle: 'Mimic native rhythm & pronunciation',
                 icon: Icons.record_voice_over_rounded,
                 color: const Color(0xFF10B981), // Emerald
+                route: '/shadowing',
+              ),
+              ModeActionCard(
+                title: 'New Phrase',
+                subtitle: 'Learn and practice new word, phrase, idiom.',
+                icon: Icons.wordpress,
+                color: const Color.fromARGB(255, 190, 237, 0), // Emerald
                 route: '/shadowing',
               ),
               ModeActionCard(
